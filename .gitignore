@@ -1,0 +1,7 @@
+# Personal voice files for Msg: never commit (they live in ~/.config/lenses/)
+voice.md
+voice-raw.md
+
+# OS metadata
+.DS_Store
+Thumbs.db
