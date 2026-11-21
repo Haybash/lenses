@@ -326,11 +326,9 @@ step_voice() {
   echo "Voice file for Msg (optional)"
   if [ -f "$VOICE" ]; then
     echo "✓ $VOICE"
-  elif [ -d "$CONFIG_DIR/.git" ]; then
-    echo "- $VOICE not found; $CONFIG_DIR is a git clone, so pull it or add voice.md there. Msg sounds generic without it."
   else
-    echo "- $VOICE not found. Msg works without it but sounds generic. To restore your voice file:"
-    echo "    git clone <your private lenses-voice repo URL> \"$CONFIG_DIR\""
+    echo "- $VOICE not found. Msg works without it but sounds generic."
+    echo "  To use your voice, copy voice.md there by hand (it is kept local only, never in git)."
   fi
 }
 
@@ -347,8 +345,7 @@ step_hotkey() {
 set_brief() {
   if [ ! -d "$CONFIG_DIR" ]; then
     mkdir -p "$CONFIG_DIR"
-    echo "note: created $CONFIG_DIR. To clone lenses-voice into it later, move config out first"
-    echo "      (git clone needs an empty folder), clone, then move config back."
+    echo "+ created $CONFIG_DIR"
   fi
   if [ -f "$CONFIG" ] && grep -qE '^[[:space:]]*default[[:space:]]*=' "$CONFIG"; then
     awk -v v="$brief_arg" '/^[[:space:]]*default[[:space:]]*=/ { print "default=" v; next } { print }' "$CONFIG" |
