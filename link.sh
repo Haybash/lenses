@@ -18,7 +18,7 @@
 #   Copilot files             via copilot.sh, if it exists and VS Code is installed
 # It also checks for the voice file and prints the Msg hotkey command.
 # It never overwrites a real folder, or a link it didn't make; it reports them instead.
-set -eu
+set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 SRC="$REPO/skills"
@@ -44,22 +44,29 @@ case "$CONFIG_DIR" in
   *)         PERM="Read(/$CONFIG_DIR/**)" ;;
 esac
 
-mode="setup"; YES=0; brief_arg=""; adopt_name=""
+usage_error() { echo "$1" >&2; exit 2; }
+
+check=0; YES=0; brief_arg=""; adopt_name=""
 while [ $# -gt 0 ]; do
   case "$1" in
-    --check) mode="check" ;;
+    --check) check=1 ;;
     --yes|-y) YES=1 ;;
-    --brief) mode="brief"; brief_arg="${2:-}"; shift || true ;;
-    --adopt) adopt_name="${2:-}"; shift || true
-             [ -n "$adopt_name" ] || { echo "usage: ./link.sh --adopt NAME" >&2; exit 2; } ;;
-    -h|--help) sed -n '2,21p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
-    *) echo "unknown option: $1 (try --help)" >&2; exit 2 ;;
+    --brief)
+      [ $# -ge 2 ] || usage_error "usage: ./link.sh --brief on|off"
+      brief_arg="$2"; shift
+      case "$brief_arg" in on|off) ;; *) usage_error "usage: ./link.sh --brief on|off" ;; esac ;;
+    --adopt)
+      [ $# -ge 2 ] && [ -n "$2" ] || usage_error "usage: ./link.sh --adopt NAME"
+      adopt_name="$2"; shift ;;
+    -h|--help) sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    *) usage_error "unknown option: $1 (try --help)" ;;
   esac
   shift
 done
-if [ "$mode" = "brief" ]; then
-  case "$brief_arg" in on|off) ;; *) echo "usage: ./link.sh --brief on|off" >&2; exit 2 ;; esac
+if [ -n "$brief_arg" ] && { [ "$check" = 1 ] || [ -n "$adopt_name" ]; }; then
+  usage_error "--brief can't be combined with --check or --adopt"
 fi
+if [ -n "$brief_arg" ]; then mode="brief"; elif [ "$check" = 1 ]; then mode="check"; else mode="setup"; fi
 
 status=0
 problem() { echo "$1"; status=1; }
@@ -79,27 +86,40 @@ confirm() {
   return 1
 }
 
-# Write stdin to a file in place (keeps the file's permissions, and a symlinked file stays a link).
-write_over() {
-  tmp="$(mktemp "${TMPDIR:-/tmp}/lenses.XXXXXX")"
-  cat > "$tmp"
-  cat "$tmp" > "$1"
-  rm -f "$tmp"
+mktmp() { mktemp "${TMPDIR:-/tmp}/lenses.XXXXXX"; }
+
+# Copy a finished temp file over a target in place (keeps the target's permissions, and a
+# symlinked target stays a link). Refuses an empty result, so a failed edit can't blank a file.
+replace_with() {
+  if [ ! -s "$2" ]; then
+    rm -f "$2"; problem "! refusing to overwrite $1 with empty output; left unchanged"; return 1
+  fi
+  cat "$2" > "$1"
+  rm -f "$2"
 }
 
-# Brief setting from the config file: on (default) or off.
-brief_setting() {
+# Brief setting from the config file: on (default) or off. Read once into BRIEF, so a bad
+# value warns once; load_brief runs again after --brief writes the file.
+load_brief() {
   val=""
   if [ -f "$CONFIG" ]; then
     line="$(grep -E '^[[:space:]]*default[[:space:]]*=' "$CONFIG" | tail -n 1 || true)"
     val="$(printf '%s' "${line#*=}" | tr -d '[:space:]' | tr '[:upper:]' '[:lower:]')"
   fi
   case "$val" in
-    off) echo off ;;
-    on|"") echo on ;;
-    *) echo "! $CONFIG: default=$val is not on or off; treating it as on" >&2; echo on ;;
+    off) BRIEF=off ;;
+    on|"") BRIEF=on ;;
+    *) echo "! $CONFIG: default=$val is not on or off; treating it as on" >&2; BRIEF=on ;;
   esac
 }
+brief_setting() { echo "$BRIEF"; }
+
+# JSON tool for settings.json: jq if present, else a python3 that actually runs (on a Mac
+# without the developer tools, /usr/bin/python3 is only a stub that asks to install them).
+JSON_TOOL=""
+if command -v jq >/dev/null 2>&1; then JSON_TOOL=jq
+elif command -v python3 >/dev/null 2>&1 && python3 -c '' >/dev/null 2>&1; then JSON_TOOL=python3
+fi
 
 desired_block() {
   echo "$BEGIN_MARK"
@@ -114,6 +134,8 @@ current_block() {
 }
 
 count_line() { grep -cxF -- "$1" "$CLAUDE_MD" 2>/dev/null || true; }
+line_no() { grep -nxF -- "$1" "$CLAUDE_MD" | head -n 1 | cut -d: -f1; }
+has_crlf() { grep -q "$(printf '\r')" "$1"; }
 
 vscode_installed() {
   command -v code >/dev/null 2>&1 && return 0
@@ -155,6 +177,7 @@ step_skills() {
     if [ ! -d "$from" ] || [ -L "$from" ]; then problem "! $from is not a real folder (already a link, or missing)"
     elif [ ! -f "$from/SKILL.md" ]; then problem "! $from has no SKILL.md"
     elif [ -e "$SRC/$adopt_name" ]; then problem "! the repo already has skills/$adopt_name"
+    elif [ "$mode" = check ]; then echo "- would move $from into skills/$adopt_name (run without --check)"
     elif confirm "Move $from into $SRC/$adopt_name?"; then
       mkdir -p "$SRC"; mv "$from" "$SRC/$adopt_name"; echo "→ moved $from into skills/$adopt_name"
     fi
@@ -209,7 +232,14 @@ sync_claude_md() {
     return
   fi
 
+  if has_crlf "$CLAUDE_MD"; then
+    problem "! $CLAUDE_MD has Windows (CRLF) line endings, left alone; convert it to LF and re-run"
+    return
+  fi
   begins="$(count_line "$BEGIN_MARK")"; ends="$(count_line "$END_MARK")"
+  if [ "$begins" = 1 ] && [ "$ends" = 1 ] && [ "$(line_no "$BEGIN_MARK")" -gt "$(line_no "$END_MARK")" ]; then
+    begins=broken   # end marker above the begin marker
+  fi
   if [ "$begins" = 0 ] && [ "$ends" = 0 ]; then
     if [ "$mode" = check ]; then problem "+ import lines missing (run ./link.sh)"; return; fi
     confirm "Add the Lenses import lines to the end of $CLAUDE_MD?" || return 0
@@ -224,14 +254,19 @@ sync_claude_md() {
   elif [ "$mode" = check ]; then
     problem "~ import lines out of date (Brief default should be $(brief_setting); run ./link.sh)"
   elif confirm "Update the Lenses import lines in $CLAUDE_MD (Brief default $(brief_setting))?"; then
-    blockfile="$(mktemp "${TMPDIR:-/tmp}/lenses.XXXXXX")"
+    blockfile="$(mktmp)"; out="$(mktmp)"
     printf '%s\n' "$want" > "$blockfile"
-    awk -v b="$BEGIN_MARK" -v e="$END_MARK" -v f="$blockfile" '
-      $0 == b { while ((getline l < f) > 0) print l; skip = 1; next }
-      skip && $0 == e { skip = 0; next }
-      !skip { print }' "$CLAUDE_MD" | write_over "$CLAUDE_MD"
+    # Fails (exit 3) if the end marker never comes after the begin marker, so nothing is written.
+    if awk -v b="$BEGIN_MARK" -v e="$END_MARK" -v f="$blockfile" '
+         $0 == b { while ((getline l < f) > 0) print l; skip = 1; next }
+         skip && $0 == e { skip = 0; done = 1; next }
+         !skip { print }
+         END { if (skip || !done) exit 3 }' "$CLAUDE_MD" > "$out"; then
+      replace_with "$CLAUDE_MD" "$out" && echo "↻ import lines updated (Brief default $(brief_setting))"
+    else
+      rm -f "$out"; problem "! could not update the import block in $CLAUDE_MD; left unchanged"
+    fi
     rm -f "$blockfile"
-    echo "↻ import lines updated (Brief default $(brief_setting))"
   fi
 
   # Lenses imports outside the managed block would load twice or ignore the switch.
@@ -248,26 +283,29 @@ step_claude_md() {
 
 # ---- ~/.claude/settings.json Read permission ----------------------------------------
 valid_json() {
-  if command -v python3 >/dev/null 2>&1; then
-    python3 -c 'import json,sys; json.load(open(sys.argv[1]))' "$SETTINGS" 2>/dev/null
+  if [ "$JSON_TOOL" = jq ]; then
+    jq -e 'type == "object"' "$SETTINGS" >/dev/null 2>&1
   else
-    jq -e . "$SETTINGS" >/dev/null 2>&1
+    python3 -c 'import json,sys
+sys.exit(0 if isinstance(json.load(open(sys.argv[1])), dict) else 1)' "$SETTINGS" 2>/dev/null
   fi
 }
 
 has_perm() {
-  if command -v python3 >/dev/null 2>&1; then
+  if [ "$JSON_TOOL" = jq ]; then
+    jq -e --arg p "$PERM" '(.permissions.allow // []) | any(. == $p)' "$SETTINGS" >/dev/null
+  else
     python3 -c 'import json,sys
 d = json.load(open(sys.argv[1]))
 allow = (d.get("permissions") or {}).get("allow") or []
 sys.exit(0 if sys.argv[2] in allow else 1)' "$SETTINGS" "$PERM"
-  else
-    jq -e --arg p "$PERM" '(.permissions.allow // []) | index([$p]) != null' "$SETTINGS" >/dev/null
   fi
 }
 
 add_perm() {
-  if command -v python3 >/dev/null 2>&1; then
+  if [ "$JSON_TOOL" = jq ]; then
+    jq --arg p "$PERM" '.permissions.allow = ((.permissions.allow // []) + [$p])' "$SETTINGS"
+  else
     python3 -c 'import json,sys
 d = json.load(open(sys.argv[1]))
 perms = d.setdefault("permissions", {})
@@ -275,15 +313,13 @@ allow = perms.setdefault("allow", [])
 if sys.argv[2] not in allow:
     allow.append(sys.argv[2])
 sys.stdout.write(json.dumps(d, indent=2, ensure_ascii=False) + "\n")' "$SETTINGS" "$PERM"
-  else
-    jq --arg p "$PERM" '.permissions.allow = ((.permissions.allow // []) + [$p])' "$SETTINGS"
   fi
 }
 
 step_settings() {
   echo "~/.claude/settings.json (Read permission for the voice folder)"
-  if ! command -v python3 >/dev/null 2>&1 && ! command -v jq >/dev/null 2>&1; then
-    problem "! needs python3 or jq to edit JSON; add \"$PERM\" to permissions.allow by hand"
+  if [ -z "$JSON_TOOL" ]; then
+    problem "! needs jq or a working python3 to edit JSON; add \"$PERM\" to permissions.allow by hand"
     return
   fi
   if [ ! -f "$SETTINGS" ]; then
@@ -300,9 +336,12 @@ step_settings() {
     if [ "$mode" = check ]; then
       problem "+ $PERM missing (run ./link.sh)"
     elif confirm "Add $PERM to permissions.allow in $SETTINGS?"; then
-      new="$(add_perm)"
-      printf '%s\n' "$new" | write_over "$SETTINGS"
-      echo "+ $PERM added"
+      out="$(mktmp)"
+      if add_perm > "$out"; then
+        replace_with "$SETTINGS" "$out" && echo "+ $PERM added"
+      else
+        rm -f "$out"; problem "! could not update $SETTINGS; left unchanged"
+      fi
     fi
   else
     echo "✓ $PERM"
@@ -348,13 +387,15 @@ set_brief() {
     echo "+ created $CONFIG_DIR"
   fi
   if [ -f "$CONFIG" ] && grep -qE '^[[:space:]]*default[[:space:]]*=' "$CONFIG"; then
-    awk -v v="$brief_arg" '/^[[:space:]]*default[[:space:]]*=/ { print "default=" v; next } { print }' "$CONFIG" |
-      write_over "$CONFIG"
+    out="$(mktmp)"
+    awk -v v="$brief_arg" '/^[[:space:]]*default[[:space:]]*=/ { print "default=" v; next } { print }' "$CONFIG" > "$out"
+    replace_with "$CONFIG" "$out" || exit 1
   else
     if [ -s "$CONFIG" ] && [ -n "$(tail -c 1 "$CONFIG")" ]; then echo >> "$CONFIG"; fi
     echo "default=$brief_arg" >> "$CONFIG"
   fi
   echo "✓ $CONFIG: default=$brief_arg"
+  load_brief
 
   # The command itself is the request, so the re-sync below doesn't ask again.
   YES=1
@@ -368,6 +409,7 @@ set_brief() {
   echo "Takes effect in new Claude Code sessions."
 }
 
+load_brief
 case "$mode" in
   brief) set_brief ;;
   *)

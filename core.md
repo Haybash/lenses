@@ -48,7 +48,8 @@ Modifiers work with any lens, or with no lens. Each one overrides one setting on
 
 ## Precedence and lifetime
 
-- An explicit lens beats a modifier, and a modifier beats the default. A modifier changes only its own setting; everything else stays as the lens sets it.
+- A lens replaces the default. A modifier then changes one setting of whatever is active (the lens, or the default) and leaves the rest as it was. It never overrides a lens's own rules: `+table` won't turn a `/msg` rewrite into a table. Example: `/research +brief` is still sourced and thorough, just short.
+- `+plain` is the exception: it turns off both the lens and the default for that message.
 - `+simple` and `+expert` both set Audience. If both appear, the last one wins.
 - A modifier lasts for one message. It lasts longer only if the user says so in words ("keep it simple from now on").
 - A lens applies to the message it's called on and to direct follow-ups on that topic. Calling another lens, or `/plain`, replaces it. A new, unrelated question goes back to the default. The lens's text stays in the conversation after it's called, so this rule decides when it stops applying.
