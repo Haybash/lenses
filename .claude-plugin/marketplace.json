@@ -1,0 +1,16 @@
+{
+  "name": "lenses",
+  "owner": {
+    "name": "Haybash"
+  },
+  "metadata": {
+    "description": "Lenses: response modes for Claude Code."
+  },
+  "plugins": [
+    {
+      "name": "lenses",
+      "source": "./",
+      "description": "Response modes for Claude Code: call /brief, /research, /msg and more to shape how Claude answers. Brief is the default and easy to switch off."
+    }
+  ]
+}

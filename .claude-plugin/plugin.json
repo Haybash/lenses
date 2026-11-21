@@ -1,0 +1,10 @@
+{
+  "name": "lenses",
+  "version": "0.1.0",
+  "description": "Response modes for Claude Code: call /brief, /research, /msg and more to shape how Claude answers. Brief is the default and easy to switch off.",
+  "author": {
+    "name": "Haybash"
+  },
+  "repository": "https://github.com/Haybash/lenses",
+  "keywords": ["response-modes", "lenses", "brief", "writing", "skills"]
+}
