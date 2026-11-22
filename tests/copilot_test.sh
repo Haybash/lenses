@@ -37,7 +37,9 @@ grep -q "templates/" "$C/agents/lens-write.agent.md" && grep -q "~/.claude/lense
 n=0; for s in "$R"/skills/*/; do name="$(basename "$s")"
   [ "$(readlink "$C/skills/$name")" = "$H/.claude/lenses/skills/$name" ] && n=$((n + 1)); done
 [ "$n" = "$(ls -d "$R"/skills/*/ | wc -l | tr -d ' ')" ] && ok "a skill link per lens, via ~/.claude/lenses" || bad "skill links ($n)"
-grep -rq "VOICE\|voice-raw" "$C/instructions" "$C/agents" && bad "voice text found in Copilot files" || ok "no voice text in Copilot files"
+mkdir -p "$H/.config/lenses"; echo "VOICE-MARKER-7f3a" > "$H/.config/lenses/voice.md"; run
+grep -rq "VOICE-MARKER-7f3a" "$C" && bad "voice text found in Copilot files" || ok "a planted voice.md never reaches the Copilot files"
+rm -f "$H/.config/lenses/voice.md"
 
 mkdir -p "$H/.config/lenses"; echo default=off > "$H/.config/lenses/config"
 run --check; rc=$?
@@ -48,6 +50,8 @@ grep -q '^# Brief$' "$f" && bad "default=off: Brief still in instructions" || ok
 echo "my own" > "$C/agents/lens-spar.agent.md"
 run
 [ "$(cat "$C/agents/lens-spar.agent.md")" = "my own" ] && grep -q "wasn't made by copilot.sh" "$T/out" && ok "a file it didn't make is left alone" || bad "foreign file"
+run --check
+grep -q "lens-spar.agent.md exists and wasn't made by copilot.sh" "$T/out" && ! grep -q "lens-spar.agent.md is stale" "$T/out" && ok "--check names a file it didn't make, not 'stale'" || bad "--check foreign file message"
 
 rm -f "$T/out"
 echo "passed $pass, failed $fail"

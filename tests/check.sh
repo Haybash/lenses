@@ -143,9 +143,12 @@ if [ -f "$REPO/hooks/hooks.json" ]; then
 fi
 
 # ---- Copilot files are not stale ------------------------------------------------------
-# Only on a machine where Copilot is set up (a fresh clone isn't a failure).
+# Only where Copilot is set up from this clone (a fresh clone, a second clone or a git worktree
+# isn't a failure: ~/.claude/lenses points somewhere else there).
 if [ ! -f "$REPO/copilot.sh" ]; then
   note "copilot.sh not built yet"
+elif [ ! -d "$HOME/.claude/lenses" ] || [ "$(cd "$HOME/.claude/lenses" && pwd -P)" != "$REPO" ]; then
+  note "~/.claude/lenses doesn't point to this clone; copilot.sh --check skipped"
 elif [ -f "${LENSES_COPILOT_DIR:-$HOME/.copilot}/instructions/lenses.instructions.md" ]; then
   bash "$REPO/copilot.sh" --check >/dev/null 2>&1 && pass "copilot.sh --check: Copilot files up to date" || fail "copilot.sh --check: Copilot files are stale (run ./copilot.sh)"
 else

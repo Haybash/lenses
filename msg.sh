@@ -136,12 +136,15 @@ cd "$work" || fail "couldn't enter the temp folder"
 
 if [ "$backend" = claude ]; then
   # No tools, no MCP servers and no settings sources (so no hooks or plugins): faster start, and
-  # nothing but the rewrite runs.
-  out="$(claude -p --model "${LENSES_MSG_MODEL:-claude-haiku-5-5}" --tools "" --no-session-persistence \
-           --strict-mcp-config --setting-sources "" \
-           --append-system-prompt "$system" "$prompt" </dev/null 2>"$work/err")"
+  # nothing but the rewrite runs. The instructions (with the voice) go in a private temp file and
+  # the prompt (with the copied text) on stdin, so neither shows up in `ps` or hits argument limits.
+  ( umask 077; printf '%s' "$system" > "$work/system.md" ) || fail "couldn't write the temp prompt"
+  out="$(printf '%s' "$prompt" | claude -p --model "${LENSES_MSG_MODEL:-claude-haiku-5-5}" --tools "" \
+           --no-session-persistence --strict-mcp-config --setting-sources "" \
+           --append-system-prompt-file "$work/system.md" 2>"$work/err")"
 else
-  # The Copilot CLI has no system-prompt flag, so the instructions go in the prompt itself.
+  # The Copilot CLI has no documented system-prompt or stdin option, so everything goes in the -p
+  # argument (visible to other local users in `ps`; one argument is limited to 128 KB on Linux).
   out="$(copilot -p "$system
 
 ---
@@ -155,12 +158,13 @@ if [ "$rc" != 0 ]; then
 fi
 [ -n "$(printf '%s' "$out" | tr -d '[:space:]')" ] || fail "$backend returned nothing"
 
-# Keep only what's between <msg> and </msg>, so any note the model adds around it is dropped.
+# Keep only the last <msg>...</msg> block, so any note the model adds around it is dropped, even a
+# note that mentions the tags itself.
 case "$out" in
   *"<msg>"*"</msg>"*) ;;
   *) fail "$backend didn't return a tagged message" ;;
 esac
-msg="${out#*<msg>}"; msg="${msg%</msg>*}"
+msg="${out%</msg>*}"; msg="${msg##*<msg>}"
 nl='
 '
 while :; do case "$msg" in "$nl"*|" "*) msg="${msg#?}" ;; *) break ;; esac; done

@@ -11,7 +11,8 @@ ok()  { echo "PASS $1"; pass=$((pass + 1)); }
 bad() { echo "FAIL $1"; fail=$((fail + 1)); [ -f "$T/out" ] && sed 's/^/    /' "$T/out"; }
 
 # Stand-ins. The clipboard is the file $T/clip. A backend records its arguments in $T/args and
-# answers according to $T/mode: ok (prints a rewrite), fail (exit 1), empty (prints nothing).
+# answers according to $T/mode: ok (prints a tagged rewrite), noisy/mentions (notes around it),
+# untagged, empty, or fail (exit 1).
 B="$T/bin"; mkdir -p "$B"
 for c in pbpaste wl-paste xclip xsel; do printf '#!/bin/sh\ncase "$*" in *-i*|*--input*) cat > "%s/clip" ;; *) cat "%s/clip" ;; esac\n' "$T" "$T" > "$B/$c"; done
 for c in pbcopy wl-copy; do printf '#!/bin/sh\ncat > "%s/clip"\n' "$T" > "$B/$c"; done
@@ -19,11 +20,16 @@ printf '#!/bin/sh\nfor a in "$@"; do printf "%%s\\n" "$a"; done >> "%s/notes"\n'
 backend_stub() {
   cat > "$B/$1" <<EOF
 #!/bin/sh
-for a in "\$@"; do printf '%s\n' "\$a"; done > "$T/args"
+# argv goes to \$T/argv; argv, the system-prompt file and stdin together go to \$T/args.
+for a in "\$@"; do printf '%s\n' "\$a"; done > "$T/argv"
+cp "$T/argv" "$T/args"
+prev=""; for a in "\$@"; do [ "\$prev" = --append-system-prompt-file ] && { cat "\$a"; echo; } >> "$T/args"; prev="\$a"; done
+cat >> "$T/args"
 echo "$1" > "$T/called"
 case "\$(cat "$T/mode")" in
   ok) printf '<msg>\nCould you check the nightly build?\n</msg>\n' ;;
   noisy) printf 'Pidgin input, so keep it.\n\n<msg>Could you check the nightly build?</msg>\nDone.\n' ;;
+  mentions) printf "I'll wrap it in <msg> tags as asked.\n\n<msg>Could you check the nightly build?</msg>\n" ;;
   untagged) printf 'Could you check the nightly build?\n' ;;
   empty) printf '  \n' ;;
   *) echo "boom" >&2; exit 1 ;;
@@ -41,12 +47,20 @@ for c in claude copilot; do
   if env -i PATH="$SYS" sh -c "command -v $c" >/dev/null 2>&1; then echo "FAIL a real $c is on the basic system PATH; refusing to run"; exit 1; fi
 done
 mkdir -p "$T/home"
-reset() { printf 'hey can u check the nightly build' > "$T/clip"; echo ok > "$T/mode"; rm -f "$T/args" "$T/called" "$T/notes"; }
+reset() { printf 'hey can u check the nightly build' > "$T/clip"; echo ok > "$T/mode"; rm -f "$T/args" "$T/argv" "$T/called" "$T/notes"; }
 
 # Success: the rewrite replaces the clipboard; the prompt carries the Msg spec.
 reset; run
 [ "$(cat "$T/clip")" = "Could you check the nightly build?" ] && ok "rewrite replaces the clipboard" || bad "rewrite replaces the clipboard"
 grep -q "Personal message rephrasing" "$T/args" && grep -q "hey can u check the nightly build" "$T/args" && ok "prompt has the Msg spec and the copied text" || bad "prompt content"
+mkdir -p "$T/home/.config/lenses"; echo "VOICE-MARKER-ARGV" > "$T/home/.config/lenses/voice.md"
+reset; run
+if grep -q "VOICE-MARKER-ARGV" "$T/args" && ! grep -q "VOICE-MARKER-ARGV\|hey can u check" "$T/argv"; then
+  ok "claude: voice and copied text go via a file and stdin, not the command line"
+else
+  bad "claude: voice or copied text on the command line"
+fi
+rm -f "$T/home/.config/lenses/voice.md"
 if [ "$(uname)" = Darwin ]; then
   grep -q "Rewriting\|Ready to paste\|Glass" "$T/notes" 2>/dev/null && bad "macOS default: progress feedback should be off" || ok "macOS default: no progress feedback (the Shortcut shows its own)"
 else
@@ -68,6 +82,8 @@ reset; echo empty > "$T/mode"; run; rc=$?
 [ $rc != 0 ] && [ "$(cat "$T/clip")" = "hey can u check the nightly build" ] && ok "empty result: clipboard unchanged" || bad "empty result"
 reset; echo noisy > "$T/mode"; run
 [ "$(cat "$T/clip")" = "Could you check the nightly build?" ] && ok "notes around the tagged message are dropped" || bad "noisy reply"
+reset; echo mentions > "$T/mode"; run
+[ "$(cat "$T/clip")" = "Could you check the nightly build?" ] && ok "a note that mentions the tags is dropped (last block kept)" || bad "note mentioning the tags"
 reset; echo untagged > "$T/mode"; run; rc=$?
 [ $rc != 0 ] && [ "$(cat "$T/clip")" = "hey can u check the nightly build" ] && ok "untagged reply: clipboard unchanged" || bad "untagged reply"
 reset; printf '   \n' > "$T/clip"; run; rc=$?

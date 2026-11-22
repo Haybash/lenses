@@ -24,7 +24,7 @@ AGENTS="research write spar"
 check=0
 case "${1:-}" in
   --check) check=1 ;;
-  -h|--help) sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+  -h|--help) sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
   "") ;;
   *) echo "unknown option: $1 (try --help)" >&2; exit 2 ;;
 esac
@@ -92,10 +92,10 @@ done
 sync_file() {  # generated file, installed path, label
   if [ -f "$2" ] && cmp -s "$1" "$2"; then
     echo "✓ $3"
+  elif [ -e "$2" ] && ! grep -qF "$MARK" "$2"; then
+    problem "! $2 exists and wasn't made by copilot.sh, left alone (move it away, then run ./copilot.sh)"
   elif [ "$check" = 1 ]; then
     if [ -f "$2" ]; then problem "~ $3 is stale (run ./copilot.sh)"; else problem "+ $3 missing (run ./copilot.sh)"; fi
-  elif [ -e "$2" ] && ! grep -qF "$MARK" "$2"; then
-    problem "! $2 exists and wasn't made by copilot.sh, left alone"
   else
     mkdir -p "$(dirname "$2")"
     was="$([ -f "$2" ] && echo updated || echo created)"
