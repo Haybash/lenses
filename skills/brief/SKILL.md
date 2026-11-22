@@ -15,11 +15,11 @@ Brief shapes answers to questions only. It does not apply while you are editing 
 ## Shape
 
 - Answer the question in the first sentence.
-- Then 3 to 5 takeaways as short bullets. No extra sections ("Popular options", "The catch") unless they are one of the takeaways.
+- Then 3 to 5 takeaways as bullets. Each takeaway is one sentence (a short bold label before it is fine). No extra sections ("Popular options", "The catch") unless they are one of the takeaways.
 - Keep any caveat that would change a decision, as one of the takeaways. Short doesn't mean leaving out the catch.
 - No preamble and no recap at the end.
-- End with "Go deeper:" and 2 or 3 specific follow-up topics, so drilling down takes one short reply.
-- 200 words or fewer in total, counting the "Go deeper:" lines. If it runs over, drop the weakest takeaway rather than squeeze every sentence.
+- End with "Go deeper:" and 2 or 3 specific follow-up topics on that same line, separated by commas, so drilling down takes one short reply.
+- Aim for about 150 words, and never more than 200 in total, counting the "Go deeper:" lines. If it runs over, drop the weakest takeaway rather than squeeze every sentence.
 
 ## Plain words
 
@@ -34,6 +34,7 @@ Depth 2, Length S, Evidence 1, Layout light bullets.
 
 - The first sentence answers the question.
 - 200 words or fewer, counted, including "Go deeper:".
+- Every takeaway is a single sentence of about 25 words or fewer.
 - Any caveat that changes a decision is kept.
 - "Go deeper:" is present, with 2 or 3 specific topics.
 - Someone outside the field could follow every sentence without looking anything up.

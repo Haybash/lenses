@@ -16,6 +16,8 @@ A thorough, sourced answer.
 2. **Findings:** the details, grouped under headings, with a table where it helps compare.
 3. **Sources:** every link used, each with a few words on what it supports.
 
+Keep all three parts and the evidence labels even when the answer is short (`+brief`): a modifier changes the length, not the evidence rules.
+
 ## Evidence rules
 
 - Search and fetch pages during this conversation (WebSearch, WebFetch). Every link must come from a page you actually fetched here. Never write a link from memory: that is where made-up URLs come from.

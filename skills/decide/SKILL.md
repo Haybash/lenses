@@ -16,7 +16,7 @@ Look facts up (codebase, files, docs) instead of asking, when they can be found.
 Use these labels, in this order:
 
 - **Recommendation:** one choice, and the main reason in one sentence.
-- **Comparison:** a table of the options against the criteria that matter here (only those, not a generic list).
+- **Comparison:** a table of the options against the criteria that matter here (only those, not a generic list). Write the label on its own line before the table.
 - **What would change it:** the facts or conditions that would make a different option the right one.
 - **Cost of being wrong:** what it costs if this recommendation turns out wrong, and how hard it is to switch later.
 
@@ -24,6 +24,7 @@ Nothing before the first label and nothing after the last one: no introduction, 
 
 ## Final self-check before replying
 
+- All four labels are present, in order: Recommendation, Comparison, What would change it, Cost of being wrong.
 - The recommendation is a single choice, not "it depends".
 - The reply ends with "Cost of being wrong" (or the one-line `/decide walk` pointer).
 - Every criterion in the table matters for this decision.

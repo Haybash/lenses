@@ -91,6 +91,16 @@ else
   fail "msg: SKILL.md or tests/msg-spec-original.md missing"
 fi
 
+# ---- README, LICENSE, version -------------------------------------------------------
+readme="$REPO/README.md"
+missing=""
+for l in $lenses; do grep -q "<strong>/$l</strong>" "$readme" || missing="$missing $l"; done
+[ -z "$missing" ] && pass "README has a before/after example for every lens" || fail "README: no before/after example for:$missing"
+[ -f "$REPO/LICENSE" ] && pass "LICENSE exists" || fail "LICENSE missing"
+pv="$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' "$REPO/.claude-plugin/plugin.json" | head -n 1)"
+cv="$(sed -n 's/^## \([0-9][0-9.]*\).*/\1/p' "$REPO/CHANGELOG.md" 2>/dev/null | head -n 1)"
+[ -n "$pv" ] && [ "$pv" = "$cv" ] && pass "CHANGELOG's latest version matches plugin.json ($pv)" || fail "version mismatch: plugin.json '$pv', CHANGELOG '$cv'"
+
 # ---- No voice file is tracked ----------------------------------------------------
 if git -C "$REPO" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   tracked="$(git -C "$REPO" ls-files | grep -E '(^|/)voice(-raw)?\.md$' || true)"
