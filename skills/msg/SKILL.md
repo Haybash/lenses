@@ -96,9 +96,10 @@ These additions come after the original spec and refine it. Where they differ, t
   - `/msg email <text>`: an email.
   - `/msg casual <text>`: a casual or personal chat.
   - `/msg to my manager <text>`: a message to the user's manager.
-  - `/msg firmer <text>`: firmer, without adding blame or hostility.
+  - `/msg firmer <text>`: firmer, without adding blame or hostility. Firmer means more direct wording of what's already there (fewer softeners and hedges around the ask); it never adds a new request, deadline or expectation.
 - **Voice file:** before rewriting, read the user's voice file at `~/.config/lenses/voice.md`. Only if that file doesn't exist, look further: run `printenv LENSES_VOICE` (if it prints a path, read that file), then `printenv XDG_CONFIG_HOME` (if it prints a folder, read `<that folder>/lenses/voice.md`). If no voice file is found, follow the spec alone. Never mention whether the file was found.
-- **Copy the voice, not the typos:** copy the user's tone, message length, greetings and emoji habits from the voice file, while still fixing errors as the spec says.
+- **Copy the voice, not the typos:** copy the user's tone, message length and wording habits from the voice file, and how greetings, sign-offs and emoji are written when the original already has them, while still fixing errors as the spec says.
+- **The voice shapes, it doesn't add:** the voice file changes how the parts already in the message are written. It never adds a greeting, sign-off, name, emoji or opener ("Hey,", "Morning <name>,", "just FYI") that the original doesn't have, and never inserts a placeholder such as `[Manager]` or `[name]`. The spec's rule on greetings and emoji wins over the examples.
 - **Imitate the matching group:** the voice file groups examples by tone. Imitate the group that matches:
   - **Work** by default: `/msg`, `/msg email`, `/msg to my manager`, `/msg firmer`.
   - **Casual** for `/msg casual`, or when the text is clearly a personal chat.
@@ -107,3 +108,4 @@ These additions come after the original spec and refine it. Where they differ, t
   Use the other groups only as background on general habits (punctuation, emoji, length). Never pull their tone across: no banter or Pidgin in a work message.
 - **Pidgin:** when the user writes in Nigerian Pidgin, keep it Pidgin. Never "correct" it into standard English. Pidgin spellings ("b", "don", "abeg") are part of the voice, not typos. Mixed Pidgin and English stays mixed.
 - **Context lines:** any `replying to:` lines in the voice file paraphrase someone else's message. They are context only, never examples of the user's voice.
+- **Final check before replying:** compare the rewrite with the original. Remove any greeting, opener ("Hey,", "Morning,", "just FYI", "Hi all,"), sign-off, name, emoji or placeholder the original doesn't have, and any request, deadline or promise it doesn't make.
