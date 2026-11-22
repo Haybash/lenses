@@ -100,6 +100,7 @@ replace_with() {
 
 # Brief setting from the config file: on (default) or off. Read once into BRIEF, so a bad
 # value warns once; load_brief runs again after --brief writes the file.
+# hooks/session-start.sh and skills/lenses/SKILL.md read the same file the same way; keep the three in step.
 load_brief() {
   val=""
   if [ -f "$CONFIG" ]; then
@@ -400,7 +401,7 @@ set_brief() {
   # The command itself is the request, so the re-sync below doesn't ask again.
   YES=1
   echo "~/.claude/CLAUDE.md (import lines)"
-  if [ -f "$CLAUDE_MD" ] && [ "$(count_line "$BEGIN_MARK")" != 0 ]; then
+  if [ -f "$CLAUDE_MD" ] && { has_crlf "$CLAUDE_MD" || [ "$(count_line "$BEGIN_MARK")" != 0 ]; }; then
     sync_claude_md
   else
     echo "- import lines not installed; run ./link.sh to add them"

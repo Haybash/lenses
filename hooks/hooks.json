@@ -1,0 +1,15 @@
+{
+  "description": "Lenses: load the core rules, and Brief as the default unless switched off, for plugin installs.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/session-start.sh\""
+          }
+        ]
+      }
+    ]
+  }
+}
