@@ -143,21 +143,28 @@ if [ -f "$REPO/hooks/hooks.json" ]; then
 fi
 
 # ---- Copilot files are not stale ------------------------------------------------------
-if [ -f "$REPO/copilot.sh" ]; then
-  bash "$REPO/copilot.sh" --check >/dev/null 2>&1 && pass "copilot.sh --check" || fail "copilot.sh --check: Copilot files are stale (run ./copilot.sh)"
-else
+# Only on a machine where Copilot is set up (a fresh clone isn't a failure).
+if [ ! -f "$REPO/copilot.sh" ]; then
   note "copilot.sh not built yet"
+elif [ -f "${LENSES_COPILOT_DIR:-$HOME/.copilot}/instructions/lenses.instructions.md" ]; then
+  bash "$REPO/copilot.sh" --check >/dev/null 2>&1 && pass "copilot.sh --check: Copilot files up to date" || fail "copilot.sh --check: Copilot files are stale (run ./copilot.sh)"
+else
+  note "Copilot not set up on this machine; copilot.sh --check skipped"
 fi
 
-# ---- link.sh regression tests ---------------------------------------------------------
-if [ "$quick" = 1 ]; then
-  note "link.sh regression tests (--quick)"
-elif out="$(bash "$REPO/tests/link_test.sh" 2>&1)"; then
-  pass "link.sh regression tests ($(printf '%s\n' "$out" | tail -n 1))"
-else
-  printf '%s\n' "$out" | grep '^FAIL' | sed 's/^/  /'
-  fail "link.sh regression tests ($(printf '%s\n' "$out" | tail -n 1))"
-fi
+# ---- script tests (throwaway homes, stand-in clipboard and backends) -------------------
+for t in link copilot msg; do
+  f="$REPO/tests/${t}_test.sh"
+  [ -f "$f" ] || continue
+  if [ "$quick" = 1 ]; then
+    note "$t.sh tests (--quick)"
+  elif out="$(bash "$f" 2>&1)"; then
+    pass "$t.sh tests ($(printf '%s\n' "$out" | tail -n 1))"
+  else
+    printf '%s\n' "$out" | grep '^FAIL' | sed 's/^/  /'
+    fail "$t.sh tests ($(printf '%s\n' "$out" | tail -n 1))"
+  fi
+done
 
 echo
 if [ "$fails" = 0 ]; then echo "All checks passed."; else echo "$fails check(s) failed."; fi

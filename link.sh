@@ -15,7 +15,7 @@
 #   ~/.claude/CLAUDE.md       import lines for core.md and default.md (default.md commented
 #                             out when the config file says default=off)
 #   ~/.claude/settings.json   Read permission for ~/.config/lenses
-#   Copilot files             via copilot.sh, if it exists and VS Code is installed
+#   Copilot (~/.copilot)      via copilot.sh, if VS Code or the Copilot CLI is installed
 # It also checks for the voice file and prints the Msg hotkey command.
 # It never overwrites a real folder, or a link it didn't make; it reports them instead.
 set -euo pipefail
@@ -138,7 +138,8 @@ count_line() { grep -cxF -- "$1" "$CLAUDE_MD" 2>/dev/null || true; }
 line_no() { grep -nxF -- "$1" "$CLAUDE_MD" | head -n 1 | cut -d: -f1; }
 has_crlf() { grep -q "$(printf '\r')" "$1"; }
 
-vscode_installed() {
+copilot_present() {  # VS Code (Copilot Chat) or the Copilot CLI
+  command -v copilot >/dev/null 2>&1 && return 0
   command -v code >/dev/null 2>&1 && return 0
   [ -d "/Applications/Visual Studio Code.app" ] && return 0
   [ -d "$HOME/Applications/Visual Studio Code.app" ] && return 0
@@ -353,10 +354,11 @@ step_settings() {
 step_copilot() {
   echo "Copilot (copilot.sh)"
   if [ ! -f "$REPO/copilot.sh" ]; then echo "- copilot.sh not built yet, skipped"; return; fi
-  if ! vscode_installed; then echo "- VS Code not found, skipped"; return; fi
+  if ! copilot_present; then echo "- neither VS Code nor the Copilot CLI found, skipped"; return; fi
+  if [ ! -L "$LINK" ]; then echo "- ~/.claude/lenses not set up yet, skipped"; return; fi
   if [ "$mode" = check ]; then
     bash "$REPO/copilot.sh" --check || status=1
-  elif confirm "Run copilot.sh to write the Copilot prompt files?"; then
+  elif confirm "Run copilot.sh to set up Lenses for Copilot (skills, instructions and agents in ~/.copilot)?"; then
     bash "$REPO/copilot.sh" || status=1
   fi
 }

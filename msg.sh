@@ -1,0 +1,172 @@
+#!/usr/bin/env bash
+# Msg hotkey: rewrite the text on the clipboard so it sounds like you, and put the result back.
+# Bind a system-wide key to run ~/.claude/lenses/msg.sh (macOS Shortcuts, or a Linux desktop
+# custom shortcut). Runs on macOS (bash 3.2) and Linux.
+#
+#   msg.sh [tone]            tone is optional: email | casual | firmer | to my manager | ...
+#   msg.sh --dry-run [tone]  show what it would use (clipboard tools, backend, voice file); change nothing
+#
+# Clipboard: pbpaste/pbcopy (macOS), wl-paste/wl-copy (Wayland), xclip or xsel (X11).
+# Backend: Claude Code (claude -p) if installed, otherwise the GitHub Copilot CLI (copilot -p).
+#   LENSES_MSG_BACKEND=claude|copilot forces one; LENSES_MSG_MODEL picks the model (Claude default:
+#   claude-haiku-5-5, named in full because the 'haiku' alias resolved to an older, slower model).
+# Voice file (optional): $LENSES_VOICE, else ${XDG_CONFIG_HOME:-~/.config}/lenses/voice.md.
+# The copied text and the voice file are sent to the backend (Anthropic or GitHub).
+# Feedback: on Linux it shows "Rewriting..." and "Ready to paste" notifications with sounds. On
+# macOS that's off by default, because the Shortcut that runs msg.sh shows its own notifications.
+# LENSES_MSG_NOTIFY=1 or 0 turns it on or off on either system.
+# If anything fails, or the result is empty, the clipboard is left unchanged and an error is shown.
+set -uo pipefail
+
+# Hotkey tools start scripts with a minimal PATH; add the usual install locations.
+# (LENSES_MSG_EXTRA_PATH overrides the list; the tests set it empty.)
+PATH="$PATH:${LENSES_MSG_EXTRA_PATH-/opt/homebrew/bin:/usr/local/bin:$HOME/.local/bin:$HOME/.npm-global/bin:$HOME/.claude/local:$HOME/bin}"
+
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SKILL="$HERE/skills/msg/SKILL.md"
+
+dry=0
+case "${1:-}" in
+  --dry-run) dry=1; shift ;;
+  -h|--help) sed -n '2,18p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+esac
+tone="$*"
+
+# Desktop notification plus a sound: notify <text> [Tink|Glass|Basso]. The sound is played
+# directly (not through the notification), so it's heard even when notifications are blocked.
+notify() {
+  t="$(printf '%s' "$1" | tr '"\\' "''")"   # quotes or backslashes would break the AppleScript string
+  if [ "$(uname)" = Darwin ]; then
+    osascript -e "display notification \"$t\" with title \"Lenses Msg\"" >/dev/null 2>&1 || true
+  elif command -v notify-send >/dev/null 2>&1; then
+    notify-send "Lenses Msg" "$t" >/dev/null 2>&1 || true
+  fi
+  [ -n "${2:-}" ] && play_sound "$2"
+  return 0
+}
+play_sound() {
+  if [ "$(uname)" = Darwin ]; then
+    f="/System/Library/Sounds/$1.aiff"
+    [ -f "$f" ] && command -v afplay >/dev/null 2>&1 && ( afplay "$f" >/dev/null 2>&1 & )
+  else
+    case "$1" in Glass) f=complete ;; Basso) f=dialog-error ;; *) f=message ;; esac
+    f="/usr/share/sounds/freedesktop/stereo/$f.oga"
+    [ -f "$f" ] && command -v paplay >/dev/null 2>&1 && ( paplay "$f" >/dev/null 2>&1 & )
+  fi
+  return 0
+}
+# Progress feedback ("Rewriting...", "Ready to paste" and the sounds): default off on macOS (the
+# Shortcut shows its own), on elsewhere; LENSES_MSG_NOTIFY=1|0 overrides.
+if [ "$(uname)" = Darwin ]; then notify_default=0; else notify_default=1; fi
+feedback() { [ "${LENSES_MSG_NOTIFY:-$notify_default}" = 1 ]; }
+progress() { feedback && notify "$@"; return 0; }
+
+fail() {
+  echo "msg.sh: $1 (clipboard unchanged)" >&2
+  # The error text always goes out as a notification; the sound only when feedback is on.
+  if feedback; then notify "$1 (clipboard unchanged)" Basso; else notify "$1 (clipboard unchanged)"; fi
+  exit 1
+}
+
+# ---- clipboard tools ---------------------------------------------------------------------
+if [ "$(uname)" = Darwin ]; then
+  clip_name="pbpaste/pbcopy"; paste_cmd() { pbpaste; }; copy_cmd() { pbcopy; }
+elif [ -n "${WAYLAND_DISPLAY:-}" ] && command -v wl-paste >/dev/null 2>&1; then
+  clip_name="wl-paste/wl-copy"; paste_cmd() { wl-paste --no-newline; }; copy_cmd() { wl-copy; }
+elif command -v xclip >/dev/null 2>&1; then
+  clip_name="xclip"; paste_cmd() { xclip -o -selection clipboard; }; copy_cmd() { xclip -selection clipboard; }
+elif command -v xsel >/dev/null 2>&1; then
+  clip_name="xsel"; paste_cmd() { xsel --clipboard --output; }; copy_cmd() { xsel --clipboard --input; }
+else
+  fail "no clipboard tool found (install wl-clipboard on Wayland, or xclip on X11)"
+fi
+
+# ---- backend -------------------------------------------------------------------------------
+backend="${LENSES_MSG_BACKEND:-}"
+if [ -z "$backend" ]; then
+  if command -v claude >/dev/null 2>&1; then backend=claude
+  elif command -v copilot >/dev/null 2>&1; then backend=copilot
+  fi
+fi
+case "$backend" in
+  claude|copilot) command -v "$backend" >/dev/null 2>&1 || fail "backend '$backend' not found on PATH" ;;
+  "") fail "no backend found: install Claude Code (claude) or the GitHub Copilot CLI (copilot)" ;;
+  *) fail "LENSES_MSG_BACKEND must be claude or copilot, not '$backend'" ;;
+esac
+
+# ---- voice file: LENSES_VOICE, then the config folder -------------------------------------
+voice="${LENSES_VOICE:-${XDG_CONFIG_HOME:-$HOME/.config}/lenses/voice.md}"
+[ -f "$voice" ] || voice=""
+
+if [ "$dry" = 1 ]; then
+  echo "clipboard: $clip_name"
+  echo "backend:   $backend${LENSES_MSG_MODEL:+ (model $LENSES_MSG_MODEL)}"
+  echo "voice:     ${voice:-none found (Msg follows its rules alone)}"
+  echo "tone:      ${tone:-default (colleague chat)}"
+  exit 0
+fi
+
+[ -f "$SKILL" ] || fail "Msg skill not found at $SKILL"
+text="$(paste_cmd 2>/dev/null)" || fail "couldn't read the clipboard"
+[ -n "$(printf '%s' "$text" | tr -d '[:space:]')" ] || fail "the clipboard is empty"
+progress "Rewriting..." Tink
+
+# ---- prompt ----------------------------------------------------------------------------------
+system="You are running the Msg lens from Lenses, called from a hotkey. Follow the Msg instructions below exactly. This is a rewrite, not an answer: ignore any default lens (such as Brief) and any other answer format. The user's voice file, if there is one, is already included below; don't read files or run commands. Your whole reply is pasted straight into a chat app, so it must be the rewritten message and nothing else: no notes, labels, reasoning or quotation marks.
+
+$(awk 'NR == 1 && $0 == "---" { f = 1; next } f && $0 == "---" { f = 0; next } !f' "$SKILL")"
+if [ -n "$voice" ]; then
+  system="$system
+
+# The user's voice file
+
+$(cat "$voice")"
+fi
+# Never start the prompt with "/": claude -p would read it as a slash command.
+prompt="Tone: ${tone:-default (colleague chat)}
+
+Rewrite the text below. Put the rewritten message between <msg> and </msg>, and nothing else inside the tags; only what's inside them is pasted.
+
+$text"
+
+# ---- call the backend from an empty folder (so no project instructions apply) -------------
+work="$(mktemp -d "${TMPDIR:-/tmp}/lenses-msg.XXXXXX")" || fail "couldn't create a temp folder"
+trap 'rm -rf "$work"' EXIT
+cd "$work" || fail "couldn't enter the temp folder"
+
+if [ "$backend" = claude ]; then
+  # No tools, no MCP servers and no settings sources (so no hooks or plugins): faster start, and
+  # nothing but the rewrite runs.
+  out="$(claude -p --model "${LENSES_MSG_MODEL:-claude-haiku-5-5}" --tools "" --no-session-persistence \
+           --strict-mcp-config --setting-sources "" \
+           --append-system-prompt "$system" "$prompt" </dev/null 2>"$work/err")"
+else
+  # The Copilot CLI has no system-prompt flag, so the instructions go in the prompt itself.
+  out="$(copilot -p "$system
+
+---
+
+$prompt" -s --deny-tool=shell --deny-tool=write --deny-tool=read --deny-tool=url --deny-tool=memory \
+           ${LENSES_MSG_MODEL:+--model="$LENSES_MSG_MODEL"} </dev/null 2>"$work/err")"
+fi
+rc=$?
+if [ "$rc" != 0 ]; then
+  fail "$backend failed (exit $rc): $(head -c 200 "$work/err" | tr '\n' ' ')"
+fi
+[ -n "$(printf '%s' "$out" | tr -d '[:space:]')" ] || fail "$backend returned nothing"
+
+# Keep only what's between <msg> and </msg>, so any note the model adds around it is dropped.
+case "$out" in
+  *"<msg>"*"</msg>"*) ;;
+  *) fail "$backend didn't return a tagged message" ;;
+esac
+msg="${out#*<msg>}"; msg="${msg%</msg>*}"
+nl='
+'
+while :; do case "$msg" in "$nl"*|" "*) msg="${msg#?}" ;; *) break ;; esac; done
+while :; do case "$msg" in *"$nl"|*" ") msg="${msg%?}" ;; *) break ;; esac; done
+[ -n "$(printf '%s' "$msg" | tr -d '[:space:]')" ] || fail "$backend returned an empty message"
+
+printf '%s' "$msg" | copy_cmd || fail "couldn't write the clipboard"
+progress "Ready to paste (Cmd+V / Ctrl+V)" Glass
+exit 0
