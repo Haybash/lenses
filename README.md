@@ -34,7 +34,7 @@ Brief is the default, so most questions come back short with no extra typing. It
 | `/write` | rewrite | A report, Confluence doc (how-to, design doc, runbook, decision record, onboarding), slides or proposal that doesn't read as AI-written |
 | `/digest` | rewrite | Compresses a thread, notes, an article, a PR or an email chain into Decisions, Action items, Open questions, What matters |
 | `/plain` | escape hatch | Turns lenses and the Brief default off for the rest of the conversation |
-| `/lenses` | reference | Prints the quick reference: whether Brief is on, every lens, the modifiers |
+| `/lenses` | reference | Prints the quick reference: whether Brief is on, every lens, the modifiers. `/lenses <name>` and `/lenses modifiers` give details |
 
 Answer lenses use plain language by default: everyday words, technical terms explained the first time, short sentences. Rewrite lenses keep your own words and meaning.
 
@@ -113,6 +113,16 @@ Add a modifier to any lens, or to no lens. Each one changes one setting, for one
 | `+plain` | No lens and no default, for this message |
 
 A modifier never overrides a lens's own rules: `/research +brief` is still sourced and thorough, just short. If you use both `+simple` and `+expert`, the last one wins.
+
+### Looking a lens up
+
+| Command | Shows |
+|---|---|
+| `/lenses` | The quick reference: whether Brief is on, one line per lens, the modifiers |
+| `/lenses research` (any lens name) | That lens in detail: what it's for, how to call it, the parts of its answer, its key rules, its settings and what they mean, and how modifiers apply. Read from the lens's own file, so it's always current |
+| `/lenses modifiers` | Every modifier with what it changes and an example, plus the rules for combining them |
+
+With the plugin, type `/lenses:lenses research`.
 
 ### Switching Brief off
 
@@ -438,7 +448,7 @@ tests/cases.sh            # example prompts through Claude Code, with automatic 
 tests/cases.sh --list     # list the example prompts
 ```
 
-`check.sh` checks every lens (name, "Lens ·" description, slash-command only), that `/plain` and `/lenses` list every lens, that Msg still contains its original spec word for word, that no voice file is tracked, and that the Copilot files are up to date. The script tests use throwaway home folders and stand-in commands, so they never touch your real setup, clipboard or a model.
+`check.sh` checks every lens (name, "Lens ·" description, slash-command only), that `/plain` and `/lenses` list every lens, that `/lenses modifiers` lists every modifier, that Msg still contains its original spec word for word, that no voice file is tracked, and that the Copilot files are up to date. The script tests use throwaway home folders and stand-in commands, so they never touch your real setup, clipboard or a model.
 
 `cases.sh` sends the prompts in [`tests/cases.json`](tests/cases.json) through `claude -p` using your real setup and checks the answers (for example: Msg keeps "might", Brief stays under 200 words, Digest uses its four labels). It saves every answer so you can read them too. It needs `claude` and `jq`.
 

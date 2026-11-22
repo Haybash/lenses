@@ -36,7 +36,7 @@ Applies whenever an answer lens is active, including Brief as the default, witho
 
 ## Modifiers
 
-Modifiers work with any lens, or with no lens. Each one overrides one setting only.
+Modifiers work with any lens, or with no lens, anywhere in the message, and several can be combined (`/research +brief +sources`). Each one overrides one setting only.
 
 - `+brief`: Length S.
 - `+sources`: Evidence 3.

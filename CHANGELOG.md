@@ -2,6 +2,13 @@
 
 Versions follow [semantic versioning](https://semver.org). The version also lives in `.claude-plugin/plugin.json`; `tests/check.sh` checks the two match.
 
+## 0.2.0 (2026-11-22)
+
+- **`/lenses <name>`:** shows one lens in detail (what it's for, how to call it, the parts of its answer, key rules, settings and what they mean, modifiers), read from the lens's own file.
+- **`/lenses modifiers`:** every modifier with what it changes and an example, plus the rules for combining them. `tests/check.sh` checks it lists every modifier in `core.md`.
+- **Core rules:** `core.md` now says modifiers can go anywhere in the message and several can be combined (`/research +brief +sources`). Re-run `./copilot.sh` to update Copilot's copy.
+- **Tests:** six example-prompt cases for the `/lenses` views; `check.sh` also checks that the unknown-name reply lists every lens.
+
 ## 0.1.0 (2026-11-21)
 
 First version.

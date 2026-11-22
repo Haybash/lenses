@@ -223,6 +223,113 @@
           "in simple terms"
         ]
       }
+    },
+    {
+      "id": "lenses-quick-reference",
+      "about": "/lenses prints the quick reference, with the pointer to the detail views.",
+      "prompt": "/lenses",
+      "expect": {
+        "contains": [
+          "/research",
+          "/plain",
+          "Modifiers:",
+          "Details: /lenses"
+        ],
+        "not_contains": [
+          "Go deeper:"
+        ]
+      }
+    },
+    {
+      "id": "lenses-one-lens",
+      "about": "/lenses research describes Research from its own file: parts, settings with meanings, no Brief shape.",
+      "prompt": "/lenses research",
+      "expect": {
+        "contains": [
+          "Bottom line",
+          "Sources",
+          "Depth 4",
+          "exhaustive",
+          "Call it",
+          "Settings",
+          "Sourced deep dive",
+          "\\+brief"
+        ],
+        "not_contains": [
+          "Go deeper:"
+        ],
+        "max_words": 240
+      }
+    },
+    {
+      "id": "lenses-one-lens-variant",
+      "about": "/lenses decide includes the /decide walk variant and the four labels.",
+      "prompt": "/lenses decide",
+      "expect": {
+        "contains": [
+          "decide walk",
+          "Recommendation",
+          "Cost of being wrong"
+        ],
+        "not_contains": [
+          "Go deeper:"
+        ],
+        "max_words": 240
+      }
+    },
+    {
+      "id": "lenses-modifiers",
+      "about": "/lenses modifiers prints the table and the rules.",
+      "prompt": "/lenses modifiers",
+      "expect": {
+        "contains": [
+          "\\+brief",
+          "\\+sources",
+          "\\+simple",
+          "\\+expert",
+          "\\+table",
+          "\\+code",
+          "\\+plain",
+          "one message",
+          "last one wins"
+        ],
+        "not_contains": [
+          "Go deeper:"
+        ]
+      }
+    },
+    {
+      "id": "lenses-unknown-name",
+      "about": "/lenses with an unknown name lists the valid ones.",
+      "prompt": "/lenses banana",
+      "expect": {
+        "contains": [
+          "No lens called",
+          "research"
+        ],
+        "not_contains": [
+          "Go deeper:"
+        ],
+        "max_words": 60
+      }
+    },
+    {
+      "id": "lenses-one-lens-no-settings",
+      "about": "/lenses msg: Msg has no Settings section, so the view says so instead of inventing levels.",
+      "prompt": "/lenses msg",
+      "expect": {
+        "contains": [
+          "None listed",
+          "might",
+          "rewrite rules"
+        ],
+        "not_contains": [
+          "Depth [0-9]",
+          "Evidence [0-9]",
+          "Go deeper:"
+        ],
+        "max_words": 240
+      }
     }
   ]
 }
