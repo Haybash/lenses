@@ -1,6 +1,6 @@
 {
   "name": "lenses",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Response modes for Claude Code: call /brief, /research, /msg and more to shape how Claude answers. Brief is the default and easy to switch off.",
   "author": {
     "name": "Haybash"

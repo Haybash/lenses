@@ -2,6 +2,14 @@
 
 Versions follow [semantic versioning](https://semver.org). The version also lives in `.claude-plugin/plugin.json`; `tests/check.sh` checks the two match.
 
+## 0.2.1 (2026-11-30)
+
+Fixes from the first Linux run (Ubuntu GNOME, Wayland, Copilot CLI).
+
+- **Tests on Linux:** `tests/check.sh` no longer uses a `tr` character set that GNU `tr` reads as a reverse range. `tests/msg_test.sh` builds its PATH from links to the basic tools it needs, so a `copilot` stand-in in `/usr/bin` (VS Code installs one) no longer stops it from running, and no real backend can be reached.
+- **Msg hotkey:** on Wayland it requires `wl-clipboard` and says so, instead of falling back to `xclip`, which can't read Wayland apps' clipboard. `msg.sh --dry-run` now test-reads the clipboard, shows the backend file it would run, checks that it starts (`--version`, 10 s limit), lists other copies on PATH, and exits 1 if a check fails.
+- **README:** a Linux runbook (clipboard tools, CLI install and separate CLI sign-in, the `/usr/bin/copilot` stand-in, a shortcut command with full paths), Copilot-only setup, a Copilot Chat check, what the agents are for, `/msg` in Copilot Chat vs the hotkey, voice-file lookup order, the Copilot CLI's session history, and timings stated only where measured.
+
 ## 0.2.0 (2026-11-22)
 
 - **`/lenses <name>`:** shows one lens in detail (what it's for, how to call it, the parts of its answer, key rules, settings and what they mean, modifiers), read from the lens's own file.

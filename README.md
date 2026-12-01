@@ -372,21 +372,27 @@ The answer comes back the way it would without Lenses: longer, with its own sect
 
 - **Every lens as a skill:** `/brief`, `/msg`, `/lenses` and the rest appear in Copilot Chat's `/` menu (VS Code Agent Skills).
 - **Core rules and Brief as the default:** `~/.copilot/instructions/lenses.instructions.md`, applied to every chat. With Brief switched off, it holds the core rules only.
-- **Agents for whole sessions:** Lens Research (with web tools), Lens Write and Lens Spar in the agent dropdown.
+- **Agents for whole sessions (optional):** Lens Research (with web tools), Lens Write and Lens Spar in the agent dropdown. Pick one to keep that lens for a whole chat. You don't need them for the `/` skills or for Msg. To drop them, delete `~/.copilot/agents/lens-*.agent.md`; for now, the next `./copilot.sh` run puts them back.
 
-`./copilot.sh --check` reports stale files (after you change a lens, re-run `./copilot.sh`). It never overwrites a file it didn't make. Your voice file is never copied into these files: Msg reads it when it runs, so VS Code Settings Sync can't upload it.
+`./copilot.sh --check` reports stale files (after you change a lens, re-run `./copilot.sh`). It never overwrites a file it didn't make, and it leaves your other agents, skills and instructions alone. Your voice file is never copied into these files: Msg reads it when it runs, so VS Code Settings Sync can't upload it.
 
-Needs a recent VS Code with Agent Skills support (VS Code 1.143 was used to build this). Copilot reads user skills and instructions on the machine where the VS Code window runs, so with Remote-SSH or WSL, run `./copilot.sh` on your local machine.
+Needs a recent VS Code with Agent Skills support (built with VS Code 1.143; also used with 1.147 on Linux). Copilot reads user skills and instructions on the machine where the VS Code window runs, so with Remote-SSH or WSL, run `./copilot.sh` on your local machine.
+
+**Copilot only (no Claude Code):** `copilot.sh` needs the `~/.claude/lenses` link, even though nothing else of Claude's is set up. From the clone, run `mkdir -p ~/.claude && ln -s "$(pwd -P)" ~/.claude/lenses`, then `./copilot.sh`. Keep the clone where it is afterwards: the skills are links into it. A proper Copilot-only route is planned.
+
+**Check it works:** open a new Copilot chat and type `/`: every lens should be listed. `/lenses` should print the quick reference. Ask a question: the answer should come back in Brief's shape (answer first, takeaways, "Go deeper:"). Ask it again with `+plain`: a normal answer. Pick Lens Research in the agent dropdown: it should search the web and label its points.
+
+**`/msg` in Copilot Chat vs the hotkey:** `/msg` in Copilot Chat uses the model selected in that chat and VS Code's sign-in. The hotkey runs the Copilot CLI, which has its own sign-in and uses the CLI's default model unless you set `LENSES_MSG_MODEL`.
 
 ## Msg hotkey
 
-`msg.sh` rewrites whatever is on your clipboard and puts the result back, so Msg works in any app. It uses Claude Code (`claude -p`) if installed, otherwise the [GitHub Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli) (`copilot -p`). A rewrite takes about 2 to 5 seconds. If anything goes wrong, your clipboard keeps the original text and you get an error.
+`msg.sh` rewrites whatever is on your clipboard and puts the result back, so Msg works in any app. It uses Claude Code (`claude -p`) if installed, otherwise the [GitHub Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli) (`copilot -p`). With Claude Code on macOS, a rewrite takes about 2 to 5 seconds; the Copilot CLI hasn't been timed yet. If anything goes wrong, your clipboard keeps the original text and you get an error.
 
 ### Daily use
 
 1. Type your rough message in Slack, Teams, WhatsApp or email. Don't send it yet.
 2. Select it and copy: Cmd+A, Cmd+C (Ctrl on Linux).
-3. Press your Msg key and wait for "Ready to paste" (2 to 5 seconds).
+3. Press your Msg key and wait a few seconds for "Ready to paste".
 4. Paste over your draft: Cmd+A, Cmd+V.
 5. Read it, and send.
 
@@ -407,22 +413,31 @@ It rewrites your own draft; it doesn't reply to other people's messages. For oth
 7. **Add the key:** click **ⓘ** (Shortcut Details) → **Add Keyboard Shortcut**, and press your keys. Pick a combination the app in front won't catch: Ctrl+Option+L, for example, opens a new tab in a browser and never reaches Shortcuts. Ctrl+Cmd+B or Ctrl+Option+Cmd+M work well. Instead of a key, you can also tick **Pin in Menu Bar** in the same panel.
 8. **More tones:** duplicate the shortcut, change the line to `~/.claude/lenses/msg.sh casual` (or `firmer`, `email`), and give it its own key.
 
-### Linux: bind the key in your desktop settings
+### Linux: set up the key
 
-1. Install a clipboard tool: `wl-clipboard` on Wayland, or `xclip` (or `xsel`) on X11.
-2. Install Claude Code, or the GitHub Copilot CLI (`npm install -g @github/copilot`, then log in).
-3. Add a custom keyboard shortcut that runs `~/.claude/lenses/msg.sh` (GNOME: Settings → Keyboard → Custom Shortcuts; KDE: System Settings → Shortcuts → Custom Shortcuts).
+Tested once, on 2026-11-30: Ubuntu GNOME on Wayland with the Copilot CLI 1.0.117, where a rewrite through the registered shortcut command worked. Not tested yet: pressing the key in a real app, KDE and other desktops, X11, and a voice file on Linux.
 
-On Linux, msg.sh shows its own "Rewriting…" and "Ready to paste" notifications with a sound (`notify-send`, `paplay`).
+1. **Clipboard tool.** Run `echo $XDG_SESSION_TYPE`. On `wayland` (most current GNOME and KDE desktops), install `wl-clipboard` (`sudo apt install wl-clipboard`). It's required there: `xclip` can't read the clipboard of Wayland apps, so msg.sh stops with an error instead of trying it. On `x11`, install `xclip` or `xsel`.
+2. **Backend.** Install Claude Code, or the GitHub Copilot CLI with GitHub's [installer](https://docs.github.com/en/copilot/how-tos/copilot-cli/set-up-copilot-cli/install-copilot-cli), which puts `copilot` in `~/.local/bin`. VS Code also puts a `copilot` command in `/usr/bin`, which only works once the real CLI is installed, and can be found first. Step 4 shows which one runs.
+3. **Sign the CLI in:** `copilot login` (add `--web-flow` if no browser window opens). Being signed in to Copilot in VS Code doesn't sign in the CLI. Only a real rewrite proves the sign-in worked.
+4. **Check:** `~/.claude/lenses/msg.sh --dry-run`. It shows the clipboard tool (after a test read, which needs something copied), the backend file it would run and whether that starts, any other copies on PATH, and the voice file. It exits 1 if a check fails; fix what it reports before binding the key.
+5. **Bind the key.** Desktop shortcuts don't read your shell's startup files and don't expand `~` or `$HOME`, so give full paths and set PATH in the command itself:
+   ```
+   /usr/bin/env PATH=/home/YOU/.local/bin:/usr/local/bin:/usr/bin:/bin LENSES_MSG_BACKEND=copilot /usr/bin/bash /home/YOU/.claude/lenses/msg.sh
+   ```
+   Replace `YOU` with your user name. Putting `~/.local/bin` first makes the real CLI win over the `/usr/bin` stand-in, and `LENSES_MSG_BACKEND=copilot` keeps the key on Copilot even if you install Claude Code later. GNOME: Settings → Keyboard → View and Customize Shortcuts → Custom Shortcuts. KDE: System Settings → Shortcuts → Custom Shortcuts. Pick a key no app uses (Ctrl+Alt+M was free on the tested GNOME desktop), and check it isn't already taken.
+6. **Test:** copy a draft in Slack or Teams, press the key, and paste.
 
-The Linux setup (Copilot Chat, the hotkey and the Copilot CLI backend) is built and covered by the script tests but hasn't been tried end to end on a Linux desktop yet. Please report anything that doesn't work.
+On Linux, msg.sh shows its own "Rewriting…" and "Ready to paste" notifications with `notify-send`, plus a sound if `paplay` is installed (package `pulseaudio-utils`); both are optional.
 
 ### Troubleshooting and settings
 
-- `~/.claude/lenses/msg.sh --dry-run` shows the clipboard tool, backend and voice file it would use, without changing anything.
+- `~/.claude/lenses/msg.sh --dry-run` shows the clipboard tool, backend file and voice file it would use, and checks that the clipboard can be read and the backend starts. It sends nothing to a model and changes nothing, so it can't test sign-in.
+- An error about signing in from the Copilot CLI: run `copilot login` (step 3 above). Your clipboard is unchanged.
+- "does NOT start" in the dry run, with "other copies on PATH": the first copy on PATH is broken. Put the working copy's folder first on PATH in the key's command.
 - `LENSES_MSG_BACKEND=claude|copilot` forces a backend; `LENSES_MSG_MODEL` picks the model (Claude default: `claude-haiku-5-5`).
 - `LENSES_MSG_NOTIFY=1|0` turns msg.sh's progress notifications and sounds on or off (default: on for Linux, off for macOS).
-- `LENSES_VOICE` points to a voice file somewhere else.
+- `LENSES_VOICE` points to a voice file somewhere else. The hotkey checks `LENSES_VOICE` first, then `~/.config/lenses/voice.md`; the `/msg` skill checks `~/.config/lenses/voice.md` first. With a single voice file in the usual place, both use the same one.
 
 ## Your voice file (optional)
 
@@ -436,7 +451,7 @@ Msg sounds much more like you with a voice file: a short profile of how you writ
 
 - Your prompts go to the model you use: Anthropic for Claude Code, GitHub for Copilot.
 - With Msg (the skill or the hotkey), the text you rewrite and your voice file are sent with every rewrite. Think twice before rewriting anything sensitive, and follow your employer's rules on AI tools for work messages.
-- msg.sh's Claude backend passes your text and voice file through a private temporary file and standard input. The Copilot CLI backend has to pass them as a command-line argument, which other users on a shared machine could see with `ps`.
+- msg.sh's Claude backend passes your text and voice file through a private temporary file and standard input. The Copilot CLI backend has to pass them as a command-line argument, which other users on a shared machine could see with `ps`. The Copilot CLI also keeps its own session history (in `~/.copilot/session-state/`), which includes the hotkey's requests, with your copied text and voice file. A review of what the CLI can do instead is planned.
 - The voice file, the config file and these Copilot files stay on your machine; Lenses syncs nothing.
 
 ## Tests

@@ -83,8 +83,9 @@ want="$(printf '%s\n' "$lenses" | sort | tr '\n' ' ')"
   fail "/lenses unknown-name reply lists [$got], expected [$want]"
 
 # /lenses modifiers: its table lists exactly the modifiers in core.md.
-want_mods="$(sed -n '/^## Modifiers/,/^## /p' "$REPO/core.md" | grep -oE '^- `\+[a-z]+`' | tr -d '`- ' | sort | tr '\n' ' ')"
-view_mods="$(sed -n '/^## The modifiers view/,$p' "$SKILLS/lenses/SKILL.md" | grep -oE '^\| `\+[a-z]+`' | tr -d '|` ' | sort | tr '\n' ' ')"
+# (Pulls "+name" out with a second grep: GNU tr reads a set like '`- ' as a reverse range.)
+want_mods="$(sed -n '/^## Modifiers/,/^## /p' "$REPO/core.md" | grep -oE '^- `\+[a-z]+`' | grep -oE '\+[a-z]+' | sort | tr '\n' ' ')"
+view_mods="$(sed -n '/^## The modifiers view/,$p' "$SKILLS/lenses/SKILL.md" | grep -oE '^\| `\+[a-z]+`' | grep -oE '\+[a-z]+' | sort | tr '\n' ' ')"
 [ -n "$want_mods" ] && [ "$want_mods" = "$view_mods" ] && pass "/lenses modifiers lists every modifier in core.md" ||
   fail "/lenses modifiers table [$view_mods] differs from core.md [$want_mods]"
 

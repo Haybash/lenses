@@ -20,6 +20,8 @@ printf '#!/bin/sh\nfor a in "$@"; do printf "%%s\\n" "$a"; done >> "%s/notes"\n'
 backend_stub() {
   cat > "$B/$1" <<EOF
 #!/bin/sh
+# --version (msg.sh --dry-run's readiness check) answers and records nothing else.
+[ "\$1" = --version ] && { echo "$1-stub 1.0"; touch "$T/versioned"; exit 0; }
 # argv goes to \$T/argv; argv, the system-prompt file and stdin together go to \$T/args.
 for a in "\$@"; do printf '%s\n' "\$a"; done > "$T/argv"
 cp "$T/argv" "$T/args"
@@ -39,12 +41,17 @@ EOF
 }
 backend_stub claude; backend_stub copilot
 chmod +x "$B"/*
-# PATH for the tests: stand-ins first, then only the basic system tools (no real claude/copilot).
-SYS="/usr/bin:/bin:/usr/sbin:/sbin"
+# PATH for the tests: stand-ins first, then a folder of links to only the basic tools msg.sh and
+# the stand-ins use. Not /usr/bin itself: on Linux, VS Code puts a `copilot` stand-in there, and a
+# real backend must never be reachable (no model calls, no real clipboard).
+SYS="$T/sys"; mkdir -p "$SYS"
+for t in sh bash env cat tr head tail awk sed grep cut wc sort mktemp rm mkdir cp mv chmod touch dirname basename uname date sleep; do
+  p="$(PATH=/usr/bin:/bin command -v "$t" 2>/dev/null)" && ln -s "$p" "$SYS/$t"
+done
 run() { env -i HOME="$T/home" PATH="$B:$SYS" LENSES_MSG_EXTRA_PATH= WAYLAND_DISPLAY=wayland-0 TMPDIR="$T" "$@" bash "$R/msg.sh" ${ARGS:-} >"$T/out" 2>&1; }
-# Guard: the real backends must be unreachable from the test PATH.
+# Guard (kept as a last check): the real backends must be unreachable from the test PATH.
 for c in claude copilot; do
-  if env -i PATH="$SYS" sh -c "command -v $c" >/dev/null 2>&1; then echo "FAIL a real $c is on the basic system PATH; refusing to run"; exit 1; fi
+  if env -i PATH="$SYS" "$SYS/sh" -c "command -v $c" >/dev/null 2>&1; then echo "FAIL a real $c is on the test PATH; refusing to run"; exit 1; fi
 done
 mkdir -p "$T/home"
 reset() { printf 'hey can u check the nightly build' > "$T/clip"; echo ok > "$T/mode"; rm -f "$T/args" "$T/argv" "$T/called" "$T/notes"; }
@@ -123,6 +130,37 @@ grep -q "VOICE-FROM-DEFAULT" "$T/args" && ok "~/.config/lenses/voice.md used by 
 # --dry-run changes nothing.
 reset; ARGS="--dry-run" run
 [ ! -f "$T/called" ] && [ "$(cat "$T/clip")" = "hey can u check the nightly build" ] && grep -q "^backend:   claude" "$T/out" && ok "--dry-run: reports, calls nothing" || bad "--dry-run"
+
+# --dry-run checks readiness (handoff 2026-11-30): the backend file, --version, the clipboard.
+reset; rm -f "$T/versioned"; ARGS="--dry-run" run; rc=$?
+[ "$rc" = 0 ] && [ -f "$T/versioned" ] && grep -q "^backend:   claude: $B/claude$" "$T/out" && grep -q 'starts: claude-stub 1.0' "$T/out" &&
+  grep -q 'a test read worked' "$T/out" && grep -q 'not checked here: sign-in' "$T/out" &&
+  ok "--dry-run: shows the backend file, runs --version, test-reads the clipboard, exit 0" || bad "--dry-run readiness (exit $rc)"
+# A broken stand-in ahead of a working copy (the /usr/bin/copilot VS Code shim on Linux).
+mkdir -p "$T/shim"; printf '#!/bin/sh\necho "GitHub Copilot CLI was not found." >&2\nexit 1\n' > "$T/shim/copilot"; chmod +x "$T/shim/copilot"
+reset; ARGS="--dry-run" run PATH="$T/shim:$B:$SYS" LENSES_MSG_BACKEND=copilot; rc=$?
+[ "$rc" = 1 ] && grep -q "copilot: $T/shim/copilot" "$T/out" && grep -q 'does NOT start.*GitHub Copilot CLI was not found' "$T/out" &&
+  grep -q "other copies on PATH.*$B/copilot" "$T/out" && grep -q 'put its folder first on PATH' "$T/out" && [ ! -f "$T/called" ] &&
+  ok "--dry-run: a broken shim is reported, with the working copy behind it; exit 1" || bad "--dry-run broken shim (exit $rc)"
+# A --version that hangs is cut off.
+printf '#!/bin/sh\nexec sleep 30\n' > "$T/shim/copilot"
+reset; start=$SECONDS; ARGS="--dry-run" run PATH="$T/shim:$B:$SYS" LENSES_MSG_BACKEND=copilot LENSES_MSG_VERSION_TIMEOUT=1; rc=$?
+[ "$rc" = 1 ] && [ $((SECONDS - start)) -le 5 ] && grep -q 'does NOT start' "$T/out" &&
+  ok "--dry-run: a hanging --version is cut off" || bad "--dry-run hang (exit $rc, $((SECONDS - start))s)"
+# The clipboard can't be read.
+reset; rm -f "$T/clip"; ARGS="--dry-run" run; rc=$?
+[ "$rc" = 1 ] && grep -q 'the test read FAILED' "$T/out" && ok "--dry-run: a failed clipboard read is reported; exit 1" || bad "--dry-run clipboard (exit $rc)"
+
+# Wayland without wl-clipboard: stop with a clear message, never fall back to xclip. (A uname
+# stand-in says Linux, so these run the Linux clipboard code on a Mac too.)
+mkdir -p "$T/xonly"; cp "$B/xclip" "$B/claude" "$T/xonly/"
+printf '#!/bin/sh\necho Linux\n' > "$T/xonly/uname"; chmod +x "$T/xonly/uname"
+reset; run PATH="$T/xonly:$SYS"; rc=$?
+[ "$rc" = 1 ] && grep -q 'install wl-clipboard' "$T/out" && [ ! -f "$T/called" ] && [ "$(cat "$T/clip")" = "hey can u check the nightly build" ] &&
+  ok "Wayland without wl-clipboard: clear error, no xclip fallback, clipboard unchanged" || bad "Wayland without wl-clipboard (exit $rc)"
+# X11 (no WAYLAND_DISPLAY): xclip is used.
+reset; ARGS="--dry-run" run PATH="$T/xonly:$SYS" WAYLAND_DISPLAY=; rc=$?
+[ "$rc" = 0 ] && grep -q '^clipboard: xclip' "$T/out" && ok "X11: xclip used" || bad "X11 xclip (exit $rc)"
 
 rm -f "$T/out"
 echo "passed $pass, failed $fail"
