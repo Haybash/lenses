@@ -73,9 +73,17 @@ if [ "$(uname)" = Darwin ]; then
 else
   grep -q "Rewriting" "$T/notes" && grep -q "Ready to paste" "$T/notes" && ok "Linux default: progress notifications on" || bad "Linux default progress notifications"
 fi
+# The "ready" sound: Glass.aiff on macOS; on Linux the freedesktop sound complete.oga, played only
+# when that file exists (a desktop without the sound theme just gets no sound).
+if [ "$(uname)" = Darwin ]; then sound=Glass.aiff
+elif [ -f /usr/share/sounds/freedesktop/stereo/complete.oga ]; then sound=complete.oga
+else sound=""; fi
 reset; run LENSES_MSG_NOTIFY=1
-for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do grep -q "Glass" "$T/notes" 2>/dev/null && break; sleep 0.1; done  # the sound plays in the background
-grep -q "Rewriting" "$T/notes" && grep -q "Ready to paste" "$T/notes" && grep -q "Glass" "$T/notes" && ok "LENSES_MSG_NOTIFY=1: started, ready and sound" || bad "LENSES_MSG_NOTIFY=1"
+if [ -n "$sound" ]; then  # the sound plays in the background
+  for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do grep -q "$sound" "$T/notes" 2>/dev/null && break; sleep 0.1; done
+fi
+grep -q "Rewriting" "$T/notes" && grep -q "Ready to paste" "$T/notes" && { [ -z "$sound" ] || grep -q "$sound" "$T/notes"; } &&
+  ok "LENSES_MSG_NOTIFY=1: started, ready and sound (${sound:-no sound file on this system})" || bad "LENSES_MSG_NOTIFY=1 (expected sound: ${sound:-none})"
 reset; run LENSES_MSG_NOTIFY=0
 grep -q "Rewriting\|Ready to paste\|Glass" "$T/notes" 2>/dev/null && bad "LENSES_MSG_NOTIFY=0 still notifies" || ok "LENSES_MSG_NOTIFY=0 turns progress feedback off"
 reset; run
