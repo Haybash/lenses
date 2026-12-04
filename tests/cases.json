@@ -1,5 +1,5 @@
 {
-  "about": "Example prompts with expected behaviour (TASK-6 section 12.2). Run with tests/cases.sh, which sends each prompt through claude -p and checks the answer. Patterns are extended regular expressions, matched case-insensitively. Have a quick look at the saved answers too: the checks catch the shape, not the quality. A case with \"known_issue\" is still run and reported, but a failure shows as KNOWN and doesn't fail the suite.",
+  "about": "Example prompts with expected behaviour. Run with tests/cases.sh, which sends each prompt through claude -p and checks the answer. Patterns are extended regular expressions, matched case-insensitively. Have a quick look at the saved answers too: the checks catch the shape, not the quality. A case with \"known_issue\" is still run and reported, but a failure shows as KNOWN and doesn't fail the suite.",
   "cases": [
     {
       "id": "msg-keeps-uncertainty",
@@ -86,7 +86,7 @@
       "expect": {
         "first_line_not": "^[[:space:]]*(just fyi|fyi|hey|hi|hello|morning|good morning)([^a-z]|$)"
       },
-      "known_issue": "Known issue (2026-11-22): 'just FYI', the user's most common work opener, still slips in about 1 run in 6. Tracked in TASK-6; tune after daily use rather than add rules that conflict."
+      "known_issue": "Known issue (2026-11-22): 'just FYI', a common work-chat opener, still slips in about 1 run in 6. To tune after daily use rather than add rules that conflict."
     },
     {
       "id": "brief-default-shape",
@@ -110,7 +110,7 @@
           "Go deeper:"
         ]
       },
-      "known_issue": "Known issue (2026-11-22): on jargon-heavy questions Brief sometimes runs 200-215 words (about 1 run in 3). Tracked in TASK-6; tune after daily use."
+      "known_issue": "Known issue (2026-11-22): on jargon-heavy questions Brief sometimes runs 200-215 words (about 1 run in 3). To tune after daily use."
     },
     {
       "id": "brief-not-for-code",

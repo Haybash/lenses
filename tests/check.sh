@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# File checks for the Lenses repo (TASK-6 section 12.2). Runs on macOS (bash 3.2) and Linux.
+# File checks for the Lenses repo. Runs on macOS (bash 3.2) and Linux.
 #
 #   tests/check.sh          all checks, including the link.sh regression tests
 #   tests/check.sh --quick  skip the link.sh regression tests
