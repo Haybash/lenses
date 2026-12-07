@@ -1,9 +1,9 @@
 ---
 name: write
-description: Lens · Report, Confluence doc, slides or proposal that doesn't read as AI-written
+description: Lens · Report, Confluence doc, slides, proposal or PRD that doesn't read as AI-written
 disable-model-invocation: true
 allowed-tools: Read
-argument-hint: "report | doc [howto|design|runbook|decision|onboarding] | slides | proposal — then the material"
+argument-hint: "report | doc [howto|design|runbook|decision|onboarding] | slides | proposal | prd — then the material"
 ---
 
 # Write
@@ -24,6 +24,7 @@ Pick the template from this skill's `templates/` folder, read it, and follow its
 | `/write doc onboarding` | `templates/doc-onboarding.md` |
 | `/write slides` | `templates/slides.md`: the headline is the slide's point, at most 3 supporting points, speaker notes |
 | `/write proposal` | `templates/proposal.md`: problem, options, recommendation, cost and next steps |
+| `/write prd` | `templates/prd.md`: problem, users, requirements with IDs and WHEN/THEN examples, constraints, open questions, optional milestones |
 
 `/write doc` with no sub-type: pick the closest of the five from the material, and say which one in one line before the document. With no type at all, infer it from the material.
 

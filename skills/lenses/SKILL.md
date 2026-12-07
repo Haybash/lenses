@@ -36,7 +36,7 @@ Then print this block exactly, in a code block, after the first line (tests/chec
 /critique  ranked weaknesses + fixes
 /spar      brainstorm partner, pushes back
 /msg       rephrase a chat message in your voice
-/write     report, Confluence doc, slides, proposal
+/write     report, Confluence doc, slides, proposal, PRD
 /digest    compress a thread, notes or article
 /plain     turn lenses off
 Modifiers: +brief +sources +simple +expert +table +code +plain

@@ -2,6 +2,10 @@
 
 Versions follow [semantic versioning](https://semver.org). The version also lives in `.claude-plugin/plugin.json`; `tests/check.sh` checks the two match.
 
+## 0.3.0 (2026-12-06)
+
+- **`/write prd`:** a product requirements document template (`skills/write/templates/prd.md`): problem, users, goals, requirements grouped by capability with IDs (`WATER-01`), SHALL/MUST wording and a WHEN/THEN example each, constraints, later ideas, open questions and optional milestones. It leaves technical choices to the build's design step, and its IDs work as the source for a spec-driven build such as OpenSpec.
+
 ## 0.2.1 (2026-11-30)
 
 Fixes from the first Linux run (Ubuntu GNOME, Wayland, Copilot CLI).

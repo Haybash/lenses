@@ -31,7 +31,7 @@ Brief is the default, so most questions come back short with no extra typing. It
 | `/critique` | answer | Ranked weaknesses, each with Why and Fix, one line on what to keep; checks plans for gaps (failure, permissions, undo, how you know it worked) |
 | `/spar` | answer | Brainstorming partner: asks questions, pushes back, offers options with an opinion; writes no code or files |
 | `/msg` | rewrite | Rephrases your chat message so it reads clearly and still sounds like you. `/msg email`, `/msg casual`, `/msg firmer`, `/msg to my manager` |
-| `/write` | rewrite | A report, Confluence doc (how-to, design doc, runbook, decision record, onboarding), slides or proposal that doesn't read as AI-written |
+| `/write` | rewrite | A report, Confluence doc (how-to, design doc, runbook, decision record, onboarding), slides, proposal or PRD that doesn't read as AI-written |
 | `/digest` | rewrite | Compresses a thread, notes, an article, a PR or an email chain into Decisions, Action items, Open questions, What matters |
 | `/plain` | escape hatch | Turns lenses and the Brief default off for the rest of the conversation |
 | `/lenses` | reference | Prints the quick reference: whether Brief is on, every lens, the modifiers. `/lenses <name>` and `/lenses modifiers` give details |
