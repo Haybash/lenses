@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Brief
 
-Brief is the default lens, and can also be called with `/brief`.
+Call Brief with `/brief`. It can also be switched on as the default for questions that call no lens.
 
 ## Scope
 

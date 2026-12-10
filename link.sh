@@ -5,15 +5,16 @@
 #   ./link.sh                 set up everything, asking before each change outside the repo
 #   ./link.sh --yes           same, without asking
 #   ./link.sh --check         report anything missing or out of date; change nothing
-#   ./link.sh --brief on|off  set Brief as the default on or off for this machine
-#                             (writes ~/.config/lenses/config, re-syncs CLAUDE.md and Copilot)
+#   ./link.sh --brief on|off  make Brief the default answer shape on this machine, or not
+#                             (off unless turned on; writes ~/.config/lenses/config,
+#                             re-syncs CLAUDE.md and Copilot)
 #   ./link.sh --adopt NAME    move ~/.claude/skills/NAME (a real folder) into skills/, then link it
 #
 # What it sets up:
 #   ~/.claude/lenses          link to this repo (the fixed address everything else uses)
 #   ~/.claude/skills/<lens>   a link per lens, via ~/.claude/lenses/skills/<lens>
 #   ~/.claude/CLAUDE.md       import lines for core.md and default.md (default.md commented
-#                             out when the config file says default=off)
+#                             out unless the config file says default=on)
 #   ~/.claude/settings.json   Read permission for ~/.config/lenses
 #   Copilot (~/.copilot)      via copilot.sh, if VS Code or the Copilot CLI is installed
 # It also checks for the voice file and prints the Msg hotkey command.
@@ -98,7 +99,7 @@ replace_with() {
   rm -f "$2"
 }
 
-# Brief setting from the config file: on (default) or off. Read once into BRIEF, so a bad
+# Brief setting from the config file: on, or off (the default). Read once into BRIEF, so a bad
 # value warns once; load_brief runs again after --brief writes the file.
 # hooks/session-start.sh and skills/lenses/SKILL.md read the same file the same way; keep the three in step.
 load_brief() {
@@ -108,9 +109,9 @@ load_brief() {
     val="$(printf '%s' "${line#*=}" | tr -d '[:space:]' | tr '[:upper:]' '[:lower:]')"
   fi
   case "$val" in
-    off) BRIEF=off ;;
-    on|"") BRIEF=on ;;
-    *) echo "! $CONFIG: default=$val is not on or off; treating it as on" >&2; BRIEF=on ;;
+    on) BRIEF=on ;;
+    off|"") BRIEF=off ;;
+    *) echo "! $CONFIG: default=$val is not on or off; treating it as off" >&2; BRIEF=off ;;
   esac
 }
 brief_setting() { echo "$BRIEF"; }

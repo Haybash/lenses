@@ -144,18 +144,18 @@ if [ -f "$REPO/hooks/hooks.json" ]; then
     h="$(mktemp -d "${TMPDIR:-/tmp}/lenses-hook.XXXXXX")"
     runhook() { HOME="$h" XDG_CONFIG_HOME= CLAUDE_PLUGIN_ROOT="$REPO" bash "$hook"; }
     out="$(runhook)"
+    if printf '%s\n' "$out" | grep -q '^# Lenses: core rules' && ! printf '%s\n' "$out" | grep -q '^# Brief$'; then
+      pass "hook: plugin install loads core rules only (Brief off by default)"
+    else
+      fail "hook: plugin install output wrong (no config file)"
+    fi
+    mkdir -p "$h/.config/lenses"; echo default=on > "$h/.config/lenses/config"
+    out="$(runhook)"
     if printf '%s\n' "$out" | grep -q '^# Lenses: core rules' && printf '%s\n' "$out" | grep -q '^# Brief$' &&
        ! printf '%s\n' "$out" | grep -q '^@'; then
-      pass "hook: plugin install loads core rules and Brief, @import expanded"
+      pass "hook: default=on loads core rules and Brief, @import expanded"
     else
-      fail "hook: plugin install output wrong"
-    fi
-    mkdir -p "$h/.config/lenses"; echo default=off > "$h/.config/lenses/config"
-    out="$(runhook)"
-    if printf '%s\n' "$out" | grep -q '^# Lenses: core rules' && ! printf '%s\n' "$out" | grep -q '^# Brief$'; then
-      pass "hook: default=off loads core rules without Brief"
-    else
-      fail "hook: default=off output wrong"
+      fail "hook: default=on output wrong"
     fi
     mkdir -p "$h/.claude"; ln -s "$REPO" "$h/.claude/lenses"
     [ -z "$(runhook)" ] && pass "hook: silent when clone-and-link is set up" || fail "hook: prints output although ~/.claude/lenses exists"

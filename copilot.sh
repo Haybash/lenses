@@ -4,7 +4,7 @@
 #
 #   ~/.copilot/skills/<lens>                        a link per lens (Agent Skills: /brief, /msg ...)
 #   ~/.copilot/instructions/lenses.instructions.md  core rules, plus Brief as the default
-#                                                   (left out when the config file says default=off)
+#                                                   (only when the config file says default=on)
 #   ~/.copilot/agents/lens-{research,write,spar}.agent.md   agents for whole-session use
 #
 #   ./copilot.sh           write or update the files and links
@@ -38,11 +38,11 @@ if [ ! -d "$LINK" ] || [ "$(cd "$LINK" && pwd -P)" != "$REPO" ]; then
 fi
 
 # Brief setting: same parsing as load_brief in link.sh and hooks/session-start.sh; keep them in step.
-brief=on
+brief=off
 if [ -f "$CONFIG" ]; then
   line="$(grep -E '^[[:space:]]*default[[:space:]]*=' "$CONFIG" | tail -n 1 || true)"
   val="$(printf '%s' "${line#*=}" | tr -d '[:space:]' | tr '[:upper:]' '[:lower:]')"
-  [ "$val" = off ] && brief=off
+  [ "$val" = on ] && brief=on
 fi
 
 strip_frontmatter() { awk 'NR == 1 && $0 == "---" { f = 1; next } f && $0 == "---" { f = 0; next } !f' "$1"; }

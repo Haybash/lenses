@@ -43,7 +43,7 @@ if cmp -s "$H/.claude/CLAUDE.md" "$T/before" && grep -q CRLF "$T/out"; then ok "
 # A failing edit must not blank the file (awk replaced by a failing shim).
 newhome awkfail; run --yes >/dev/null; cp "$H/.claude/CLAUDE.md" "$T/before"
 mkdir -p "$T/shim"; printf '#!/bin/sh\nexit 1\n' > "$T/shim/awk"; chmod +x "$T/shim/awk"
-mkdir -p "$H/.config/lenses"; echo default=off > "$H/.config/lenses/config"
+mkdir -p "$H/.config/lenses"; echo default=on > "$H/.config/lenses/config"
 HOME="$H" PATH="$T/shim:$PATH" bash "$R/link.sh" --yes </dev/null >"$T/out" 2>&1
 if cmp -s "$H/.claude/CLAUDE.md" "$T/before"; then ok "failed awk leaves CLAUDE.md unchanged"; else bad "failed awk"; fi
 
@@ -86,6 +86,14 @@ for lens in "$R"/skills/*/; do
   [ "$(readlink "$H/.claude/skills/$name")" = "$H/.claude/lenses/skills/$name" ] || { bad "skill link for $name"; continue; }
 done
 [ -L "$H/.claude/lenses" ] && ok "skill links go through ~/.claude/lenses" || bad "~/.claude/lenses link"
+if grep -qxF 'Brief default is off on this machine: `@~/.claude/lenses/default.md`' "$H/.claude/CLAUDE.md" &&
+   ! grep -qxF '@~/.claude/lenses/default.md' "$H/.claude/CLAUDE.md"; then
+  ok "no config file: Brief off, default.md commented out"
+else
+  bad "no config file should leave Brief off"
+fi
+run --brief on >/dev/null
+grep -qxF '@~/.claude/lenses/default.md' "$H/.claude/CLAUDE.md" && ok "--brief on imports default.md" || bad "--brief on (first)"
 run --brief off >/dev/null
 grep -qxF 'Brief default is off on this machine: `@~/.claude/lenses/default.md`' "$H/.claude/CLAUDE.md" && ok "--brief off comments out default.md" || bad "--brief off"
 run --brief on >/dev/null

@@ -1,6 +1,6 @@
 ---
 name: plain
-description: Lens · Turn lenses and the Brief default off for this conversation
+description: Lens · Turn lenses (and the Brief default, if on) off for this conversation
 disable-model-invocation: true
 ---
 
@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 From now until the end of this conversation, apply no lens and no default. Answer the way you would without Lenses. The core rules' safety and look-it-up rules still apply.
 
-This turns off every lens called earlier in the conversation, and the Brief default:
+This turns off every lens called earlier in the conversation, and the Brief default if it's switched on:
 
 <!-- lens-list: tests/check.sh checks this lists every lens except plain -->
 - /brief

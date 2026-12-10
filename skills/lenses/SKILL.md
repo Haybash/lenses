@@ -22,8 +22,8 @@ Print only the view: no introduction, no follow-up offer, no "Go deeper:". If th
 First work out the first line:
 
 - Run `printenv XDG_CONFIG_HOME`. If it prints a folder, the config file is `<that folder>/lenses/config`; otherwise it is `~/.config/lenses/config`. Read it. (link.sh and hooks/session-start.sh read the same file the same way; keep the three in step.)
-- If it says `default=off`, the first line is `Default: none (Brief is off on this machine)`.
-- Otherwise (file missing, or `default=on`), it is `Default: Brief (on)`.
+- If it says `default=on`, the first line is `Default: Brief (on)`.
+- Otherwise (file missing, or `default=off`), it is `Default: none (normal answers; Brief is off on this machine)`.
 - If `/plain` was used earlier in this conversation, add ` · paused by /plain in this conversation`.
 
 Then print this block exactly, in a code block, after the first line (tests/check.sh checks it lists every lens):

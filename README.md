@@ -2,7 +2,7 @@
 
 Response modes for Claude Code and GitHub Copilot. Type `/brief`, `/research`, `/msg` and the others to change how the AI answers: short or thorough, sourced or not, a recommendation, a critique, or a rewrite of your own message in your voice.
 
-Brief is the default, so most questions come back short with no extra typing. It's easy to switch off for one message, for a conversation, or for good.
+No lens is on by default: a message without one gets the AI's normal answer. If you want every question to come back short without typing `/brief`, you can [make Brief the default](#making-brief-the-default).
 
 - Works in **Claude Code** (terminal and VS Code) and **GitHub Copilot Chat** in VS Code, on **macOS and Linux**.
 - **Msg hotkey:** copy a draft message in any app (Slack, Teams, WhatsApp, email), press a key, and paste back a cleaned-up version that still sounds like you.
@@ -24,7 +24,7 @@ Brief is the default, so most questions come back short with no extra typing. It
 
 | Lens | Kind | What it does |
 |---|---|---|
-| `/brief` | answer (the default) | Answer in the first sentence, 3 to 5 takeaways, 200 words or fewer, ends with "Go deeper:" |
+| `/brief` | answer (can be made the default) | Answer in the first sentence, 3 to 5 takeaways, 200 words or fewer, ends with "Go deeper:" |
 | `/research` | answer | Sourced deep dive: bottom line, findings, sources; links only from pages fetched in the conversation, each point labelled sourced, inferred or unverified |
 | `/teach` | answer | Explains a concept or code: the problem it solves, how it works, a minimal example, common pitfalls |
 | `/decide` | answer | Picks one option: Recommendation, Comparison table, What would change it, Cost of being wrong. `/decide walk` takes several decisions one at a time |
@@ -33,7 +33,7 @@ Brief is the default, so most questions come back short with no extra typing. It
 | `/msg` | rewrite | Rephrases your chat message so it reads clearly and still sounds like you. `/msg email`, `/msg casual`, `/msg firmer`, `/msg to my manager` |
 | `/write` | rewrite | A report, Confluence doc (how-to, design doc, runbook, decision record, onboarding), slides, proposal or PRD that doesn't read as AI-written |
 | `/digest` | rewrite | Compresses a thread, notes, an article, a PR or an email chain into Decisions, Action items, Open questions, What matters |
-| `/plain` | escape hatch | Turns lenses and the Brief default off for the rest of the conversation |
+| `/plain` | escape hatch | Turns lenses (and the Brief default, if on) off for the rest of the conversation |
 | `/lenses` | reference | Prints the quick reference: whether Brief is on, every lens, the modifiers. `/lenses <name>` and `/lenses modifiers` give details |
 
 Answer lenses use plain language by default: everyday words, technical terms explained the first time, short sentences. Rewrite lenses keep your own words and meaning.
@@ -54,7 +54,7 @@ cd ~/lenses
 
 1. Creates `~/.claude/lenses`, a link to wherever you cloned the repo. Everything else points through it, so you can keep the clone anywhere.
 2. Links each lens into `~/.claude/skills/`, so `/brief`, `/msg` and the rest work in Claude Code.
-3. Adds two import lines to `~/.claude/CLAUDE.md`: the core rules, and Brief as the default.
+3. Adds two import lines to `~/.claude/CLAUDE.md`: the core rules, and Brief as the default (commented out unless you [turn it on](#making-brief-the-default)).
 4. Adds `Read(~/.config/lenses/**)` to `~/.claude/settings.json`, so Msg can read your voice file without asking.
 5. Runs `copilot.sh` if VS Code or the Copilot CLI is installed (see [Copilot in VS Code](#copilot-in-vs-code)).
 6. Checks for your voice file and prints the Msg hotkey command.
@@ -70,15 +70,15 @@ It never overwrites a real folder, or a link it didn't make. `./link.sh --check`
 /plugin install lenses@lenses
 ```
 
-Plugin skills get a prefix: `/lenses:brief`, `/lenses:msg` and so on. A SessionStart hook loads the core rules and Brief as the default; it stays silent if clone-and-link is also set up, so nothing loads twice.
+Plugin skills get a prefix: `/lenses:brief`, `/lenses:msg` and so on. A SessionStart hook loads the core rules, plus Brief as the default if you've turned it on; it stays silent if clone-and-link is also set up, so nothing loads twice.
 
 ### What each route covers
 
 | | Plugin | Clone and link |
 |---|---|---|
 | Lens commands | yes, as `/lenses:brief` | yes, as `/brief` |
-| Core rules and Brief as the default | yes (SessionStart hook) | yes (CLAUDE.md import lines) |
-| Brief off for good | yes (config file) | yes (config file) |
+| Core rules | yes (SessionStart hook) | yes (CLAUDE.md import lines) |
+| Brief as the default (optional) | yes (config file) | yes (`./link.sh --brief on`) |
 | Read permission for the voice folder | add it yourself | yes |
 | Copilot | no | yes (`copilot.sh`) |
 | Msg hotkey | no | yes (`msg.sh`; you bind the key) |
@@ -96,7 +96,7 @@ Type a lens at the start of your message:
 /msg hey can u look at my PR when u get a sec
 ```
 
-A lens applies to that message and its direct follow-ups. Calling another lens replaces it; a new, unrelated question goes back to the default. Lenses never announce themselves ("Brief mode:"); the answer just comes back in that shape. If a lens's shape would hide something serious (data loss, a security problem), it breaks the shape and says so.
+A lens applies to that message and its direct follow-ups. Calling another lens replaces it; a new, unrelated question goes back to a normal answer (or to Brief, if you've made it the default). Lenses never announce themselves ("Brief mode:"); the answer just comes back in that shape. If a lens's shape would hide something serious (data loss, a security problem), it breaks the shape and says so.
 
 ### Modifiers
 
@@ -110,7 +110,7 @@ Add a modifier to any lens, or to no lens. Each one changes one setting, for one
 | `+expert` | Technical terms used freely, without explanations |
 | `+table` | Structured, with a table |
 | `+code` | Code or diff only, no prose |
-| `+plain` | No lens and no default, for this message |
+| `+plain` | No lens (and no Brief default, if on), for this message |
 
 A modifier never overrides a lens's own rules: `/research +brief` is still sourced and thorough, just short. If you use both `+simple` and `+expert`, the last one wins.
 
@@ -124,22 +124,25 @@ A modifier never overrides a lens's own rules: `/research +brief` is still sourc
 
 With the plugin, type `/lenses:lenses research`.
 
-### Switching Brief off
+### Making Brief the default
 
-| For how long | How |
+Out of the box no lens is on, and a message without one gets the AI's normal answer. To have every question come back in Brief's shape without typing `/brief`:
+
+| | How |
 |---|---|
-| One message | add `+plain` |
-| The rest of the conversation | `/plain` |
-| For good, on this machine | `./link.sh --brief off` (turn it back on with `--brief on`). Plugin only, without the repo: put `default=off` in `~/.config/lenses/config` |
+| Turn it on, on this machine | `./link.sh --brief on`. Plugin only, without the repo: put `default=on` in `~/.config/lenses/config` |
+| Turn it off again | `./link.sh --brief off` (or remove the line from the config file) |
+| Skip it for one message | add `+plain` |
+| Skip it for the rest of the conversation | `/plain` |
 
-`--brief off` writes `default=off` to `~/.config/lenses/config`, which switches Brief off for Claude Code (both install routes) and Copilot on that machine. The file isn't synced anywhere, so Brief can be on at home and off at work. Brief only shapes answers to questions; it never applies while the AI is editing files, running tools, reviewing code or planning.
+`--brief on` writes `default=on` to `~/.config/lenses/config`, which switches Brief on for Claude Code (both install routes) and Copilot on that machine. The file isn't synced anywhere, so Brief can be on at home and off at work. Changes take effect in new sessions. Brief only shapes answers to questions; it never applies while the AI is editing files, running tools, reviewing code or planning.
 
 ## Before and after
 
 The same prompt answered without a lens (`+plain`) and with one. These are real answers from Claude Code, trimmed where marked […].
 
 <details>
-<summary><strong>/brief</strong>: "What is a CDN?" (Brief is the default, so no command is needed)</summary>
+<summary><strong>/brief</strong>: "What is a CDN?"</summary>
 
 **Without a lens**
 
@@ -371,7 +374,7 @@ The answer comes back the way it would without Lenses: longer, with its own sect
 `./copilot.sh` (run for you by `./link.sh` when VS Code or the Copilot CLI is installed) sets Lenses up for GitHub Copilot under `~/.copilot`, the same on macOS and Linux:
 
 - **Every lens as a skill:** `/brief`, `/msg`, `/lenses` and the rest appear in Copilot Chat's `/` menu (VS Code Agent Skills).
-- **Core rules and Brief as the default:** `~/.copilot/instructions/lenses.instructions.md`, applied to every chat. With Brief switched off, it holds the core rules only.
+- **Core rules:** `~/.copilot/instructions/lenses.instructions.md`, applied to every chat. If you've [made Brief the default](#making-brief-the-default), it holds Brief's rules too.
 - **Agents for whole sessions (optional):** Lens Research (with web tools), Lens Write and Lens Spar in the agent dropdown. Pick one to keep that lens for a whole chat. You don't need them for the `/` skills or for Msg. To drop them, delete `~/.copilot/agents/lens-*.agent.md`; for now, the next `./copilot.sh` run puts them back.
 
 `./copilot.sh --check` reports stale files (after you change a lens, re-run `./copilot.sh`). It never overwrites a file it didn't make, and it leaves your other agents, skills and instructions alone. Your voice file is never copied into these files: Msg reads it when it runs, so VS Code Settings Sync can't upload it.
@@ -380,7 +383,7 @@ Needs a recent VS Code with Agent Skills support (built with VS Code 1.143; also
 
 **Copilot only (no Claude Code):** `copilot.sh` needs the `~/.claude/lenses` link, even though nothing else of Claude's is set up. From the clone, run `mkdir -p ~/.claude && ln -s "$(pwd -P)" ~/.claude/lenses`, then `./copilot.sh`. Keep the clone where it is afterwards: the skills are links into it. A proper Copilot-only route is planned.
 
-**Check it works:** open a new Copilot chat and type `/`: every lens should be listed. `/lenses` should print the quick reference. Ask a question: the answer should come back in Brief's shape (answer first, takeaways, "Go deeper:"). Ask it again with `+plain`: a normal answer. Pick Lens Research in the agent dropdown: it should search the web and label its points.
+**Check it works:** open a new Copilot chat and type `/`: every lens should be listed. `/lenses` should print the quick reference. Ask a question: a normal answer. Ask it again with `/brief`: it should come back in Brief's shape (answer first, takeaways, "Go deeper:"). Pick Lens Research in the agent dropdown: it should search the web and label its points.
 
 **`/msg` in Copilot Chat vs the hotkey:** `/msg` in Copilot Chat uses the model selected in that chat and VS Code's sign-in. The hotkey runs the Copilot CLI, which has its own sign-in and uses the CLI's default model unless you set `LENSES_MSG_MODEL`.
 
@@ -471,7 +474,7 @@ tests/cases.sh --list     # list the example prompts
 
 ```
 core.md            settings, modifiers, precedence, plain-language and safety rules
-default.md         Brief as the default (imports skills/brief/SKILL.md)
+default.md         Brief as the default, loaded only when turned on (imports skills/brief/SKILL.md)
 skills/            one folder per lens (SKILL.md); write/templates/; msg/voice.example.md
 hooks/             SessionStart hook for plugin installs
 link.sh            one-step setup for Claude Code (and Copilot, via copilot.sh)

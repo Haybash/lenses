@@ -2,6 +2,13 @@
 
 Versions follow [semantic versioning](https://semver.org). The version also lives in `.claude-plugin/plugin.json`; `tests/check.sh` checks the two match.
 
+## 0.4.0 (2026-12-09)
+
+- **No lens on by default:** a message that calls no lens now gets the AI's normal answer. Brief is opt-in: `./link.sh --brief on`, or `default=on` in `~/.config/lenses/config` for a plugin-only install. A missing config file, or a value other than `on`, now means off. `link.sh`, `copilot.sh` and the SessionStart hook all read it this way.
+- **Upgrading:** if you want to keep Brief as your default, run `./link.sh --brief on`. Otherwise run `./link.sh` (or `./copilot.sh`) once so the CLAUDE.md import lines and Copilot's instructions file pick up the change. The plugin picks it up on its own.
+- **Core rules, `/plain`, `/lenses`, Brief and README** reworded for the new default. `/lenses` now shows `Default: none` unless Brief is on.
+- **Tests:** the script tests expect Brief off with no config file; the example prompts call `/brief` where they test Brief, and a new case checks that a message without a lens gets no Brief shape.
+
 ## 0.3.0 (2026-12-06)
 
 - **`/write prd`:** a product requirements document template (`skills/write/templates/prd.md`): problem, users, goals, requirements grouped by capability with IDs (`WATER-01`), SHALL/MUST wording and a WHEN/THEN example each, constraints, later ideas, open questions and optional milestones. It leaves technical choices to the build's design step, and its IDs work as the source for a spec-driven build such as OpenSpec.

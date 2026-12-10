@@ -23,8 +23,8 @@ run; rc=$?
 [ $rc = 0 ] && run --check && ok "setup, then --check passes" || bad "setup, then --check"
 
 f="$C/instructions/lenses.instructions.md"
-if head -n 3 "$f" | grep -q 'applyTo: "\*\*"' && grep -q '^# Lenses: core rules' "$f" && grep -q '^# Brief$' "$f" && ! grep -q '^@' "$f"; then
-  ok "instructions: core rules and Brief, @import expanded"
+if head -n 3 "$f" | grep -q 'applyTo: "\*\*"' && grep -q '^# Lenses: core rules' "$f" && ! grep -q '^# Brief$' "$f"; then
+  ok "instructions: core rules only (Brief off by default)"
 else
   bad "instructions content"
 fi
@@ -41,10 +41,17 @@ mkdir -p "$H/.config/lenses"; echo "VOICE-MARKER-7f3a" > "$H/.config/lenses/voic
 grep -rq "VOICE-MARKER-7f3a" "$C" && bad "voice text found in Copilot files" || ok "a planted voice.md never reaches the Copilot files"
 rm -f "$H/.config/lenses/voice.md"
 
-mkdir -p "$H/.config/lenses"; echo default=off > "$H/.config/lenses/config"
+mkdir -p "$H/.config/lenses"; echo default=on > "$H/.config/lenses/config"
 run --check; rc=$?
-[ $rc != 0 ] && grep -q "stale" "$T/out" && ok "default=off makes the instructions stale" || bad "default=off stale"
+[ $rc != 0 ] && grep -q "stale" "$T/out" && ok "default=on makes the instructions stale" || bad "default=on stale"
 run
+if grep -q '^# Lenses: core rules' "$f" && grep -q '^# Brief$' "$f" && ! grep -q '^@' "$f"; then
+  ok "default=on: core rules and Brief, @import expanded"
+else
+  bad "default=on instructions content"
+fi
+grep -q '^name: brief' "$f" && bad "default=on: skill frontmatter leaked in" || ok "default=on: no skill frontmatter"
+echo default=off > "$H/.config/lenses/config"; run
 grep -q '^# Brief$' "$f" && bad "default=off: Brief still in instructions" || ok "default=off: core rules only"
 
 echo "my own" > "$C/agents/lens-spar.agent.md"
