@@ -33,7 +33,7 @@ for a in research write spar; do
   [ -f "$C/agents/lens-$a.agent.md" ] || { bad "agent lens-$a missing"; continue; }
 done
 grep -q "^tools: \['web'" "$C/agents/lens-research.agent.md" && ok "agents written; Research has web tools" || bad "research agent tools"
-grep -q "templates/" "$C/agents/lens-write.agent.md" && grep -q "~/.claude/lenses/skills/write/templates/" "$C/agents/lens-write.agent.md" && ok "Write agent points at the templates" || bad "write agent templates"
+grep -q "templates/" "$C/agents/lens-write.agent.md" && grep -q "~/.claude/lenses/skills/lens-write/templates/" "$C/agents/lens-write.agent.md" && ok "Write agent points at the templates" || bad "write agent templates"
 n=0; for s in "$R"/skills/*/; do name="$(basename "$s")"
   [ "$(readlink "$C/skills/$name")" = "$H/.claude/lenses/skills/$name" ] && n=$((n + 1)); done
 [ "$n" = "$(ls -d "$R"/skills/*/ | wc -l | tr -d ' ')" ] && ok "a skill link per lens, via ~/.claude/lenses" || bad "skill links ($n)"

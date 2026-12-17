@@ -1,5 +1,5 @@
 ---
-name: write
+name: lens-write
 description: Lens · Report, Confluence doc, slides, proposal or PRD that doesn't read as AI-written
 disable-model-invocation: true
 allowed-tools: Read
@@ -16,21 +16,21 @@ Pick the template from this skill's `templates/` folder, read it, and follow its
 
 | Call | Template |
 |---|---|
-| `/write report` | `templates/report.md`: summary, context, findings, recommendation |
-| `/write doc howto` | `templates/doc-howto.md` |
-| `/write doc design` | `templates/doc-design.md` |
-| `/write doc runbook` | `templates/doc-runbook.md` |
-| `/write doc decision` | `templates/doc-decision-record.md` |
-| `/write doc onboarding` | `templates/doc-onboarding.md` |
-| `/write slides` | `templates/slides.md`: the headline is the slide's point, at most 3 supporting points, speaker notes |
-| `/write proposal` | `templates/proposal.md`: problem, options, recommendation, cost and next steps |
-| `/write prd` | `templates/prd.md`: problem, users, requirements with IDs and WHEN/THEN examples, constraints, open questions, optional milestones |
+| `/lens-write report` | `templates/report.md`: summary, context, findings, recommendation |
+| `/lens-write doc howto` | `templates/doc-howto.md` |
+| `/lens-write doc design` | `templates/doc-design.md` |
+| `/lens-write doc runbook` | `templates/doc-runbook.md` |
+| `/lens-write doc decision` | `templates/doc-decision-record.md` |
+| `/lens-write doc onboarding` | `templates/doc-onboarding.md` |
+| `/lens-write slides` | `templates/slides.md`: the headline is the slide's point, at most 3 supporting points, speaker notes |
+| `/lens-write proposal` | `templates/proposal.md`: problem, options, recommendation, cost and next steps |
+| `/lens-write prd` | `templates/prd.md`: problem, users, requirements with IDs and WHEN/THEN examples, constraints, open questions, optional milestones |
 
-`/write doc` with no sub-type: pick the closest of the five from the material, and say which one in one line before the document. With no type at all, infer it from the material.
+`/lens-write doc` with no sub-type: pick the closest of the five from the material, and say which one in one line before the document. With no type at all, infer it from the material.
 
 If the audience or purpose is missing and can't be inferred, ask one question before writing.
 
-## Confluence pages (`/write doc`)
+## Confluence pages (`/lens-write doc`)
 
 - Purpose and a TL;DR at the top.
 - Headings that scan: someone skimming the headings should get the gist.

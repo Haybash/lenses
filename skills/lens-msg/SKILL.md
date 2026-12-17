@@ -1,5 +1,5 @@
 ---
-name: msg
+name: lens-msg
 description: Lens · Rephrase a chat message so it sounds like you
 disable-model-invocation: true
 allowed-tools: Read, Bash(printenv LENSES_VOICE), Bash(printenv XDG_CONFIG_HOME)
@@ -90,19 +90,19 @@ with the text. Do not require these details when the message is clear enough.
 
 These additions come after the original spec and refine it. Where they differ, the additions win.
 
-- **Name:** this skill is `msg`, so it doesn't clash with `/research` when autocompleting "re". It replaces the original frontmatter (name `personal-rephrase` and its description); the original is kept unchanged in `tests/msg-spec-original.md`.
+- **Name:** this skill is `msg`, so it doesn't clash with `/lens-research` when autocompleting "re". It replaces the original frontmatter (name `personal-rephrase` and its description); the original is kept unchanged in `tests/msg-spec-original.md`.
 - **Tone argument:** an optional first word or phrase sets the tone instead of separate lenses:
-  - `/msg <text>`: colleague chat (the default).
-  - `/msg email <text>`: an email.
-  - `/msg casual <text>`: a casual or personal chat.
-  - `/msg to my manager <text>`: a message to the user's manager.
-  - `/msg firmer <text>`: firmer, without adding blame or hostility. Firmer means more direct wording of what's already there (fewer softeners and hedges around the ask); it never adds a new request, deadline or expectation.
+  - `/lens-msg <text>`: colleague chat (the default).
+  - `/lens-msg email <text>`: an email.
+  - `/lens-msg casual <text>`: a casual or personal chat.
+  - `/lens-msg to my manager <text>`: a message to the user's manager.
+  - `/lens-msg firmer <text>`: firmer, without adding blame or hostility. Firmer means more direct wording of what's already there (fewer softeners and hedges around the ask); it never adds a new request, deadline or expectation.
 - **Voice file:** before rewriting, read the user's voice file at `~/.config/lenses/voice.md`. Only if that file doesn't exist, look further: run `printenv LENSES_VOICE` (if it prints a path, read that file), then `printenv XDG_CONFIG_HOME` (if it prints a folder, read `<that folder>/lenses/voice.md`). If no voice file is found, follow the spec alone. Never mention whether the file was found.
 - **Copy the voice, not the typos:** copy the user's tone, message length and wording habits from the voice file, and how greetings, sign-offs and emoji are written when the original already has them, while still fixing errors as the spec says.
 - **The voice shapes, it doesn't add:** the voice file changes how the parts already in the message are written. It never adds a greeting, sign-off, name, emoji or opener ("Hey,", "Morning <name>,", "just FYI") that the original doesn't have, and never inserts a placeholder such as `[Manager]` or `[name]`. The spec's rule on greetings and emoji wins over the examples.
 - **Imitate the matching group:** the voice file groups examples by tone. Imitate the group that matches:
-  - **Work** by default: `/msg`, `/msg email`, `/msg to my manager`, `/msg firmer`.
-  - **Casual** for `/msg casual`, or when the text is clearly a personal chat.
+  - **Work** by default: `/lens-msg`, `/lens-msg email`, `/lens-msg to my manager`, `/lens-msg firmer`.
+  - **Casual** for `/lens-msg casual`, or when the text is clearly a personal chat.
   - **Pidgin** when the text to rewrite is in Nigerian Pidgin, or mixed Pidgin and English.
 
   Use the other groups only as background on general habits (punctuation, emoji, length). Never pull their tone across: no banter or Pidgin in a work message.

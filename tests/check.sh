@@ -64,7 +64,7 @@ done
 lenses="$(printf '%s' "$lenses" | sort)"
 [ -n "$lenses" ] || fail "no lens skills found in skills/"
 
-# ---- /plain and /lenses list every lens --------------------------------------------
+# ---- /lens-plain and /lenses list every lens --------------------------------------------
 compare_list() {  # file, expected names, label
   if [ ! -f "$1" ]; then fail "$3: $1 missing"; return; fi
   got="$(listed "$1")"
@@ -73,7 +73,7 @@ compare_list() {  # file, expected names, label
   if [ -z "${missing// /}" ] && [ -z "${extra// /}" ]; then pass "$3 lists every lens"
   else fail "$3: missing [${missing% }] extra [${extra% }]"; fi
 }
-compare_list "$SKILLS/plain/SKILL.md" "$(printf '%s\n' "$lenses" | grep -vx plain)" "/plain"
+compare_list "$SKILLS/lens-plain/SKILL.md" "$(printf '%s\n' "$lenses" | grep -vx lens-plain)" "/lens-plain"
 compare_list "$SKILLS/lenses/SKILL.md" "$lenses" "/lenses"
 
 # /lenses with an unknown name: its "Lenses: ..." line lists every lens (except lenses itself).
@@ -90,7 +90,7 @@ view_mods="$(sed -n '/^## The modifiers view/,$p' "$SKILLS/lenses/SKILL.md" | gr
   fail "/lenses modifiers table [$view_mods] differs from core.md [$want_mods]"
 
 # ---- Msg keeps the original spec word for word ------------------------------------
-spec="$REPO/tests/msg-spec-original.md"; msg="$SKILLS/msg/SKILL.md"
+spec="$REPO/tests/msg-spec-original.md"; msg="$SKILLS/lens-msg/SKILL.md"
 if [ -f "$spec" ] && [ -f "$msg" ]; then
   # Spec body: everything after its frontmatter, minus the one blank line that follows it.
   if cmp -s <(awk 'c >= 2 { if (!s && $0 == "") { s = 1; next } s = 1; print } $0 == "---" { c++ }' "$spec") \
@@ -124,14 +124,14 @@ fi
 
 # ---- default.md imports resolve -------------------------------------------------------
 imports="$(grep -E '^@' "$REPO/default.md" || true)"
-[ -n "$imports" ] || fail "default.md imports nothing (expected @skills/brief/SKILL.md)"
+[ -n "$imports" ] || fail "default.md imports nothing (expected @skills/lens-brief/SKILL.md)"
 for imp in $imports; do
   [ -f "$REPO/${imp#@}" ] && pass "default.md import $imp resolves" || fail "default.md import $imp: file missing"
 done
 
 # ---- Write templates referenced by the skill exist ------------------------------------
-for t in $(grep -oE 'templates/[a-z-]+\.md' "$SKILLS/write/SKILL.md" | sort -u); do
-  [ -f "$SKILLS/write/$t" ] && pass "write: $t exists" || fail "write: $t missing"
+for t in $(grep -oE 'templates/[a-z-]+\.md' "$SKILLS/lens-write/SKILL.md" | sort -u); do
+  [ -f "$SKILLS/lens-write/$t" ] && pass "write: $t exists" || fail "write: $t missing"
 done
 
 # ---- Plugin hook ------------------------------------------------------------------------

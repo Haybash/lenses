@@ -1,5 +1,5 @@
 ---
-name: digest
+name: lens-digest
 description: Lens · Compress a thread, notes, article, PR or email chain into what matters
 disable-model-invocation: true
 argument-hint: "[pasted text, file or link]"

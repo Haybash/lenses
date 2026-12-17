@@ -1,5 +1,5 @@
 ---
-name: teach
+name: lens-teach
 description: Lens · Explain a concept or code so it sticks
 disable-model-invocation: true
 argument-hint: "[concept, file or function]"

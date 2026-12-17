@@ -1,5 +1,5 @@
 ---
-name: decide
+name: lens-decide
 description: Lens · Recommend one option, with a comparison and what would change it
 disable-model-invocation: true
 argument-hint: "[options to choose between] | walk"
@@ -20,19 +20,19 @@ Use these labels, in this order:
 - **What would change it:** the facts or conditions that would make a different option the right one.
 - **Cost of being wrong:** what it costs if this recommendation turns out wrong, and how hard it is to switch later.
 
-Nothing before the first label and nothing after the last one: no introduction, no "Go deeper:", no offer of more help. The one exception is the `/decide walk` pointer below.
+Nothing before the first label and nothing after the last one: no introduction, no "Go deeper:", no offer of more help. The one exception is the `/lens-decide walk` pointer below.
 
 ## Final self-check before replying
 
 - All four labels are present, in order: Recommendation, Comparison, What would change it, Cost of being wrong.
 - The recommendation is a single choice, not "it depends".
-- The reply ends with "Cost of being wrong" (or the one-line `/decide walk` pointer).
+- The reply ends with "Cost of being wrong" (or the one-line `/lens-decide walk` pointer).
 - Every criterion in the table matters for this decision.
 - "What would change it" names concrete conditions.
 
-## `/decide walk`: one decision at a time
+## `/lens-decide walk`: one decision at a time
 
-Use this mode only when the user writes `/decide walk`. A plain `/decide` always gets the one-shot answer above; if it looks like several connected decisions, give the one-shot answer anyway and add one line at the end: "This is several decisions; `/decide walk` takes them one at a time."
+Use this mode only when the user writes `/lens-decide walk`. A plain `/lens-decide` always gets the one-shot answer above; if it looks like several connected decisions, give the one-shot answer anyway and add one line at the end: "This is several decisions; `/lens-decide walk` takes them one at a time."
 
 - Before the first question, work out the smallest set of decisions. Ask the ones others depend on first.
 - One decision per reply, in exactly this shape:

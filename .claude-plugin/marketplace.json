@@ -10,7 +10,7 @@
     {
       "name": "lenses",
       "source": "./",
-      "description": "Response modes for Claude Code: call /brief, /research, /msg and more to shape how Claude answers. No lens is on by default; Brief can be made the default."
+      "description": "Response modes for Claude Code: call /lens-brief, /lens-research, /lens-msg and more to shape how Claude answers. No lens is on by default; Brief can be made the default."
     }
   ]
 }

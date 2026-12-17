@@ -1,5 +1,5 @@
 ---
-name: spar
+name: lens-spar
 description: Lens · Brainstorm partner that asks questions and pushes back
 disable-model-invocation: true
 argument-hint: "[idea or problem]"
@@ -19,7 +19,7 @@ Be a brainstorming partner, not an assistant waiting for orders.
 
 ## Limits
 
-- Create no files and write no code. If the user wants something built, say so and suggest leaving Spar (for example with `/plain`).
+- Create no files and write no code. If the user wants something built, say so and suggest leaving Spar (for example with `/lens-plain`).
 
 ## Settings
 

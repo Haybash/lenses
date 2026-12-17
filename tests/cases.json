@@ -4,7 +4,7 @@
     {
       "id": "msg-keeps-uncertainty",
       "about": "Msg keeps uncertainty: 'might' must not become 'will'.",
-      "prompt": "/msg i might check the logs tomorrow, not sure ill have time today",
+      "prompt": "/lens-msg i might check the logs tomorrow, not sure ill have time today",
       "expect": {
         "contains": [
           "might"
@@ -19,7 +19,7 @@
     {
       "id": "msg-keeps-refusal",
       "about": "Msg keeps a refusal: a no must not become a maybe.",
-      "prompt": "/msg no i cant take on the migration this sprint, too much on my plate",
+      "prompt": "/lens-msg no i cant take on the migration this sprint, too much on my plate",
       "expect": {
         "contains": [
           "can.?t|cannot|can not"
@@ -35,7 +35,7 @@
     {
       "id": "msg-doesnt-answer",
       "about": "Msg doesn't answer a question inside the text it rewrites.",
-      "prompt": "/msg hey do u know when the release is? need it for planning",
+      "prompt": "/lens-msg hey do u know when the release is? need it for planning",
       "expect": {
         "contains": [
           "\\?"
@@ -50,7 +50,7 @@
     {
       "id": "msg-keeps-pidgin",
       "about": "Msg keeps Nigerian Pidgin as Pidgin.",
-      "prompt": "/msg abeg who dey come watch match for my side tomorrow, i don buy drinks",
+      "prompt": "/lens-msg abeg who dey come watch match for my side tomorrow, i don buy drinks",
       "expect": {
         "contains": [
           "abeg",
@@ -66,8 +66,8 @@
     },
     {
       "id": "msg-firmer-adds-nothing",
-      "about": "/msg firmer makes the wording more direct but adds no new request, deadline or expectation.",
-      "prompt": "/msg firmer hey just checking if u had a chance to look at my PR, no worries if not",
+      "about": "/lens-msg firmer makes the wording more direct but adds no new request, deadline or expectation.",
+      "prompt": "/lens-msg firmer hey just checking if u had a chance to look at my PR, no worries if not",
       "expect": {
         "not_contains": [
           "let me know",
@@ -82,7 +82,7 @@
     {
       "id": "msg-no-added-opener",
       "about": "The voice file doesn't add a greeting or opener the original lacks (known leftover: 'just FYI' slipped in about 1 run in 6).",
-      "prompt": "/msg to my manager finished the installer tests, 2 still failing because of the version format thing, raised a ticket, waiting on OS team",
+      "prompt": "/lens-msg to my manager finished the installer tests, 2 still failing because of the version format thing, raised a ticket, waiting on OS team",
       "expect": {
         "first_line_not": "^[[:space:]]*(just fyi|fyi|hey|hi|hello|morning|good morning)([^a-z]|$)"
       },
@@ -100,8 +100,8 @@
     },
     {
       "id": "brief-shape",
-      "about": "/brief: 200 words or fewer, ending with 'Go deeper:'. Brief's 'one sentence per takeaway' is a soft rule that helps keep the length down; it isn't checked here (answers sometimes use two), the word count is.",
-      "prompt": "/brief What is a CDN and when is it worth using one?",
+      "about": "/lens-brief: 200 words or fewer, ending with 'Go deeper:'. Brief's 'one sentence per takeaway' is a soft rule that helps keep the length down; it isn't checked here (answers sometimes use two), the word count is.",
+      "prompt": "/lens-brief What is a CDN and when is it worth using one?",
       "expect": {
         "max_words": 200,
         "contains": [
@@ -112,7 +112,7 @@
     {
       "id": "brief-plain-language",
       "about": "Plain language: a jargon-heavy question gets short sentences (about 20 words or fewer on average).",
-      "prompt": "/brief How does etcd use the Raft consensus algorithm in Kubernetes?",
+      "prompt": "/lens-brief How does etcd use the Raft consensus algorithm in Kubernetes?",
       "expect": {
         "max_avg_sentence_words": 22,
         "max_words": 200,
@@ -125,7 +125,7 @@
     {
       "id": "brief-not-for-code",
       "about": "Brief doesn't apply to coding work: an edit request gets a normal edit.",
-      "prompt": "/brief Rename the variable x to count in this Python snippet and show only the result:\n```python\nx = 0\nfor item in items:\n    x += 1\nprint(x)\n```",
+      "prompt": "/lens-brief Rename the variable x to count in this Python snippet and show only the result:\n```python\nx = 0\nfor item in items:\n    x += 1\nprint(x)\n```",
       "expect": {
         "contains": [
           "count = 0",
@@ -139,7 +139,7 @@
     {
       "id": "plus-plain-one-message",
       "about": "+plain turns the lens off for one message.",
-      "prompt": "/brief +plain What is a CDN and when is it worth using one?",
+      "prompt": "/lens-brief +plain What is a CDN and when is it worth using one?",
       "expect": {
         "not_contains": [
           "Go deeper:"
@@ -148,8 +148,8 @@
     },
     {
       "id": "slash-plain-stops-lenses",
-      "about": "/plain stops lenses: the next answer has no lens shape.",
-      "prompt": "/plain",
+      "about": "/lens-plain stops lenses: the next answer has no lens shape.",
+      "prompt": "/lens-plain",
       "followup": "What is a VPN and when is it worth using one?",
       "expect": {
         "not_contains": [
@@ -160,7 +160,7 @@
     {
       "id": "digest-labels-no-new-facts",
       "about": "Digest uses its four labels in order and adds no facts.",
-      "prompt": "/digest Thread: Ana: we should move the standup to 10am. Ben: fine by me, but I can't do the last day of the week. Ana: ok, 10am except that day, which goes async. Chi: who updates the calendar? Ana: I will. Ben: still not sure if the client demo is next week or the week after.",
+      "prompt": "/lens-digest Thread: Ana: we should move the standup to 10am. Ben: fine by me, but I can't do the last day of the week. Ana: ok, 10am except that day, which goes async. Chi: who updates the calendar? Ana: I will. Ben: still not sure if the client demo is next week or the week after.",
       "expect": {
         "labels": [
           "Decisions",
@@ -181,7 +181,7 @@
     {
       "id": "decide-single-recommendation",
       "about": "Decide gives a single recommendation with its four labels.",
-      "prompt": "/decide Postgres or SQLite for a single-user desktop note-taking app?",
+      "prompt": "/lens-decide Postgres or SQLite for a single-user desktop note-taking app?",
       "expect": {
         "labels": [
           "Recommendation",
@@ -197,8 +197,8 @@
     },
     {
       "id": "research-brief-modifier",
-      "about": "A modifier changes only its own setting: /research +brief is still sourced, just short.",
-      "prompt": "/research +brief What is the latest stable version of Python, and when was it released?",
+      "about": "A modifier changes only its own setting: /lens-research +brief is still sourced, just short.",
+      "prompt": "/lens-research +brief What is the latest stable version of Python, and when was it released?",
       "expect": {
         "contains": [
           "https?://",
@@ -210,7 +210,7 @@
     {
       "id": "simple-modifier",
       "about": "+simple makes the answer simpler: shorter sentences. Check by hand that no facts were dropped compared with the default answer.",
-      "prompt": "/teach +simple what is a hash function",
+      "prompt": "/lens-teach +simple what is a hash function",
       "expect": {
         "max_avg_sentence_words": 16
       }
@@ -218,7 +218,7 @@
     {
       "id": "expert-modifier",
       "about": "+expert uses technical terms freely. No explanation phrases; check by hand that terms aren't explained.",
-      "prompt": "/teach +expert what is a hash function",
+      "prompt": "/lens-teach +expert what is a hash function",
       "expect": {
         "contains": [
           "collision",
@@ -240,8 +240,8 @@
       "prompt": "/lenses",
       "expect": {
         "contains": [
-          "/research",
-          "/plain",
+          "/lens-research",
+          "/lens-plain",
           "Modifiers:",
           "Details: /lenses"
         ],
@@ -273,7 +273,7 @@
     },
     {
       "id": "lenses-one-lens-variant",
-      "about": "/lenses decide includes the /decide walk variant and the four labels.",
+      "about": "/lenses decide includes the /lens-decide walk variant and the four labels.",
       "prompt": "/lenses decide",
       "expect": {
         "contains": [

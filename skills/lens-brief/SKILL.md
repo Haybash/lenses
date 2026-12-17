@@ -1,12 +1,12 @@
 ---
-name: brief
+name: lens-brief
 description: Lens · Short answer first, 3–5 takeaways, then "Go deeper" options
 disable-model-invocation: true
 ---
 
 # Brief
 
-Call Brief with `/brief`. It can also be switched on as the default for questions that call no lens.
+Call Brief with `/lens-brief`. It can also be switched on as the default for questions that call no lens.
 
 ## Scope
 

@@ -2,6 +2,12 @@
 
 Versions follow [semantic versioning](https://semver.org). The version also lives in `.claude-plugin/plugin.json`; `tests/check.sh` checks the two match.
 
+## 0.5.0 (2026-12-17)
+
+- **Every lens now starts with `lens-`:** `/lens-brief`, `/lens-research`, `/lens-teach`, `/lens-decide`, `/lens-critique`, `/lens-spar`, `/lens-msg`, `/lens-write`, `/lens-digest`, `/lens-plain`. The bare names clashed with other skills (for example `/research` and `/review`). One fixed name works the same in Claude Code and Copilot, and typing `/lens` lists them all. `/lenses` keeps its name, and modifiers (`+brief` and the rest) are unchanged. Plugin installs: `/lenses:lens-brief`.
+- **Upgrading:** run `./link.sh` once. It links the new names, and now offers to remove its old links (`~/.claude/skills/brief` and so on) instead of only reporting them; `copilot.sh` removes its own old links in `~/.copilot/skills`. The old names stop working.
+- **`/lenses <name>`** still accepts a short name: `/lenses research` shows `lens-research`.
+
 ## 0.4.0 (2026-12-09)
 
 - **No lens on by default:** a message that calls no lens now gets the AI's normal answer. Brief is opt-in: `./link.sh --brief on`, or `default=on` in `~/.config/lenses/config` for a plugin-only install. A missing config file, or a value other than `on`, now means off. `link.sh`, `copilot.sh` and the SessionStart hook all read it this way.

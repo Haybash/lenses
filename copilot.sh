@@ -2,7 +2,7 @@
 # Set up Lenses for GitHub Copilot (VS Code Copilot Chat, and the Copilot CLI), from any clone
 # location, on macOS (bash 3.2, BSD tools) and Linux. Everything goes under ~/.copilot/:
 #
-#   ~/.copilot/skills/<lens>                        a link per lens (Agent Skills: /brief, /msg ...)
+#   ~/.copilot/skills/<lens>                        a link per lens (Agent Skills: /lens-brief, /lens-msg ...)
 #   ~/.copilot/instructions/lenses.instructions.md  core rules, plus Brief as the default
 #                                                   (only when the config file says default=on)
 #   ~/.copilot/agents/lens-{research,write,spar}.agent.md   agents for whole-session use
@@ -72,7 +72,7 @@ mkdir -p "$GEN/instructions" "$GEN/agents"
 } > "$GEN/instructions/lenses.instructions.md"
 
 for a in $AGENTS; do
-  skill="$REPO/skills/$a/SKILL.md"
+  skill="$REPO/skills/lens-$a/SKILL.md"
   name="$(printf '%s' "$a" | awk '{ print toupper(substr($0, 1, 1)) substr($0, 2) }')"
   case "$a" in
     research) tools="['web', 'read', 'search']" ;;
@@ -83,7 +83,7 @@ for a in $AGENTS; do
     echo "$MARK"
     echo
     echo "Use the $name lens for every reply in this session. The core rules in lenses.instructions.md still apply."
-    [ "$a" = write ] && printf '\nThe templates are in `~/.claude/lenses/skills/write/templates/`.\n'
+    [ "$a" = write ] && printf '\nThe templates are in `~/.claude/lenses/skills/lens-write/templates/`.\n'
     strip_frontmatter "$skill"
   } > "$GEN/agents/lens-$a.agent.md"
 done
@@ -133,8 +133,11 @@ done
 for l in "$COPILOT_DIR"/skills/*; do
   [ -L "$l" ] || continue
   case "$(readlink "$l")" in
-    "$LINK/skills/"*) [ -d "$REPO/skills/$(basename "$l")" ] ||
-      problem "~ $(basename "$l"): links to a lens no longer in the repo; remove it with: rm \"$l\"" ;;
+    "$LINK/skills/"*)
+      name="$(basename "$l")"
+      [ -d "$REPO/skills/$name" ] && continue
+      if [ "$check" = 1 ]; then problem "~ $name: links to a lens no longer in the repo (renamed or removed; run ./copilot.sh)"
+      else rm "$l"; echo "- $name: removed (its lens was renamed or removed)"; fi ;;
   esac
 done
 

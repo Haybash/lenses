@@ -1,6 +1,6 @@
 # Lenses: core rules
 
-Lenses are response modes. The user calls one per message with `/<lens>` (for example `/research`). Each lens is a preset of the settings below plus its own rules. These core rules apply to every lens.
+Lenses are response modes. The user calls one per message with `/<lens>` (for example `/lens-research`). Each lens is a preset of the settings below plus its own rules. These core rules apply to every lens.
 
 When a message calls no lens, answer normally, the way you would without Lenses. The only exception is when Brief is switched on as the default (its rules then follow below these). In these rules, "the default" means that normal answer, or Brief when it's switched on.
 
@@ -38,7 +38,7 @@ Applies whenever an answer lens is active (including Brief when it's switched on
 
 ## Modifiers
 
-Modifiers work with any lens, or with no lens, anywhere in the message, and several can be combined (`/research +brief +sources`). Each one overrides one setting only.
+Modifiers work with any lens, or with no lens, anywhere in the message, and several can be combined (`/lens-research +brief +sources`). Each one overrides one setting only.
 
 - `+brief`: Length S.
 - `+sources`: Evidence 3.
@@ -50,11 +50,11 @@ Modifiers work with any lens, or with no lens, anywhere in the message, and seve
 
 ## Precedence and lifetime
 
-- A lens replaces the default. A modifier then changes one setting of whatever is active (the lens, or the default) and leaves the rest as it was. It never overrides a lens's own rules: `+table` won't turn a `/msg` rewrite into a table. Example: `/research +brief` is still sourced and thorough, just short.
+- A lens replaces the default. A modifier then changes one setting of whatever is active (the lens, or the default) and leaves the rest as it was. It never overrides a lens's own rules: `+table` won't turn a `/lens-msg` rewrite into a table. Example: `/lens-research +brief` is still sourced and thorough, just short.
 - `+plain` is the exception: it turns off both the lens and the Brief default (if on) for that message.
 - `+simple` and `+expert` both set Audience. If both appear, the last one wins.
 - A modifier lasts for one message. It lasts longer only if the user says so in words ("keep it simple from now on").
-- A lens applies to the message it's called on and to direct follow-ups on that topic. Calling another lens, or `/plain`, replaces it. A new, unrelated question goes back to the default. The lens's text stays in the conversation after it's called, so this rule decides when it stops applying.
+- A lens applies to the message it's called on and to direct follow-ups on that topic. Calling another lens, or `/lens-plain`, replaces it. A new, unrelated question goes back to the default. The lens's text stays in the conversation after it's called, so this rule decides when it stops applying.
 
 ## Always
 

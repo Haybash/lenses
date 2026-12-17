@@ -1,5 +1,5 @@
 ---
-name: critique
+name: lens-critique
 description: Lens · Ranked weaknesses with why and a fix; no flattery
 disable-model-invocation: true
 argument-hint: "[plan, code, document or idea]"

@@ -219,8 +219,11 @@ step_skills() {
     [ -L "$link" ] || continue
     case "$(readlink "$link")" in
       "$LINK/skills/"*)
-        [ -d "$SRC/$(basename "$link")" ] ||
-          problem "~ $(basename "$link"): links to a lens no longer in the repo; remove it with: rm \"$link\"" ;;
+        name="$(basename "$link")"
+        [ -d "$SRC/$name" ] && continue
+        if [ "$mode" = check ]; then problem "~ $name: links to a lens no longer in the repo (renamed or removed; run ./link.sh)"
+        elif confirm "Remove $link (its lens was renamed or removed)?"; then rm "$link"; echo "- $name: removed"
+        fi ;;
     esac
   done
 }

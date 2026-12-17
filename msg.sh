@@ -25,7 +25,7 @@ set -uo pipefail
 PATH="$PATH:${LENSES_MSG_EXTRA_PATH-/opt/homebrew/bin:/usr/local/bin:$HOME/.local/bin:$HOME/.npm-global/bin:$HOME/.claude/local:$HOME/bin}"
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-SKILL="$HERE/skills/msg/SKILL.md"
+SKILL="$HERE/skills/lens-msg/SKILL.md"
 
 dry=0
 case "${1:-}" in

@@ -1,5 +1,5 @@
 ---
-name: research
+name: lens-research
 description: Lens · Sourced deep dive; links only from pages fetched in this conversation
 disable-model-invocation: true
 allowed-tools: WebSearch, WebFetch
