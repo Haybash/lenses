@@ -1,6 +1,6 @@
 {
   "name": "lenses",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Response modes for Claude Code: call /lens-brief, /lens-research, /lens-msg and more to shape how Claude answers. No lens is on by default; Brief can be made the default.",
   "author": {
     "name": "Haybash"

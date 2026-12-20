@@ -22,7 +22,15 @@ A table: option, pros, cons, why not chosen.
 What could go wrong, and what's still undecided.
 
 ## Rollout
-Steps, how it's tested, how it's undone if it fails, how you know it worked.
+A table, one row per step in build order, so it can be used directly as a milestone list:
+
+| Step | Delivers | AC | Depends on | Done when |
+|---|---|---|---|---|
+| 1. Short name | What this step adds | Acceptance criteria or requirement IDs it covers | Earlier steps, or `none` | The check that shows it worked |
+
+Under the table, two short lines:
+**Tested:** how the change is tested.
+**Undo:** how it's undone if it fails.
 
 <details><summary>Details</summary>
 Schemas, API shapes, calculations.

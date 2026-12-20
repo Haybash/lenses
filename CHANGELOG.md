@@ -2,6 +2,10 @@
 
 Versions follow [semantic versioning](https://semver.org). The version also lives in `.claude-plugin/plugin.json`; `tests/check.sh` checks the two match.
 
+## 0.5.1 (2026-12-19)
+
+- **`/lens-write doc design`:** the Rollout section is now a table (Step, Delivers, AC, Depends on, Done when), so it can be used directly as a milestone list. How it's tested and how it's undone stay as two short lines under the table. Other templates are unchanged.
+
 ## 0.5.0 (2026-12-17)
 
 - **Every lens now starts with `lens-`:** `/lens-brief`, `/lens-research`, `/lens-teach`, `/lens-decide`, `/lens-critique`, `/lens-spar`, `/lens-msg`, `/lens-write`, `/lens-digest`, `/lens-plain`. The bare names clashed with other skills (for example `/research` and `/review`). One fixed name works the same in Claude Code and Copilot, and typing `/lens` lists them all. `/lenses` keeps its name, and modifiers (`+brief` and the rest) are unchanged. Plugin installs: `/lenses:lens-brief`.
