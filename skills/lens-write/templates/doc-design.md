@@ -11,6 +11,7 @@ What's wrong or missing today, and who it affects. Include numbers if given.
 
 ## Goals and non-goals
 What this design must do, and what it deliberately won't.
+<!-- Note for the writer, not for the document: for a builder-verifier-workflow plan, risky steps add Scope boundaries blocks here (see SKILL.md, Builder-verifier plans). -->
 
 ## Proposed design
 How it works: components, data flow, interfaces. A diagram link or a table where it helps.

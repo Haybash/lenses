@@ -31,7 +31,7 @@ No lens is on by default: a message without one gets the AI's normal answer. If 
 | `/lens-critique` | answer | Ranked weaknesses, each with Why and Fix, one line on what to keep; checks plans for gaps (failure, permissions, undo, how you know it worked) |
 | `/lens-spar` | answer | Brainstorming partner: asks questions, pushes back, offers options with an opinion; writes no code or files |
 | `/lens-msg` | rewrite | Rephrases your chat message so it reads clearly and still sounds like you. `/lens-msg email`, `/lens-msg casual`, `/lens-msg firmer`, `/lens-msg to my manager` |
-| `/lens-write` | rewrite | A report, Confluence doc (how-to, design doc, runbook, decision record, onboarding), slides, proposal or PRD that doesn't read as AI-written |
+| `/lens-write` | rewrite | A report, Confluence doc (how-to, design doc, builder-verifier plan, runbook, decision record, onboarding), slides, proposal or PRD that doesn't read as AI-written. With no type it asks which one |
 | `/lens-digest` | rewrite | Compresses a thread, notes, an article, a PR or an email chain into Decisions, Action items, Open questions, What matters |
 | `/lens-plain` | escape hatch | Turns lenses (and the Brief default, if on) off for the rest of the conversation |
 | `/lenses` | reference | Prints the quick reference: whether Brief is on, every lens, the modifiers. `/lenses <name>` and `/lenses modifiers` give details |
