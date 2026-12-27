@@ -5,6 +5,8 @@ Versions follow [semantic versioning](https://semver.org). The version also live
 ## 0.6.0 (2026-12-27)
 
 - **`/lens-write doc design` for builder-verifier plans:** when the material says the plan is for the `builder-verifier-workflow` skill, Write reads that skill's risk checklist (`references/risk-checklist.md`, format 1) and drafts a Scope boundaries block (Out of scope, Must always hold) for each risky Rollout step, for the user to approve with the plan. Routine steps get no extra text. If the checklist is missing or in another format, it says so and leaves the blocks to be added by hand. Other documents are unchanged.
+- **`/lens-write doc design bvw`:** a direct way to ask for a builder-verifier plan.
+- **`/lens-write` with no type** now asks which type to write instead of guessing from the material: Doc, Report, Slides, or Proposal or PRD, then the doc kind (including the builder-verifier design doc). It uses the app's choice tool where there is one, otherwise a numbered list.
 
 ## 0.5.1 (2026-12-19)
 

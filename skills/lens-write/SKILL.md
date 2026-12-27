@@ -3,7 +3,7 @@ name: lens-write
 description: Lens · Report, Confluence doc, slides, proposal or PRD that doesn't read as AI-written
 disable-model-invocation: true
 allowed-tools: Read
-argument-hint: "report | doc [howto|design|runbook|decision|onboarding] | slides | proposal | prd — then the material"
+argument-hint: "report | doc [howto|design [bvw]|runbook|decision|onboarding] | slides | proposal | prd — then the material; no type: pick from a menu"
 ---
 
 # Write
@@ -19,6 +19,7 @@ Pick the template from this skill's `templates/` folder, read it, and follow its
 | `/lens-write report` | `templates/report.md`: summary, context, findings, recommendation |
 | `/lens-write doc howto` | `templates/doc-howto.md` |
 | `/lens-write doc design` | `templates/doc-design.md` |
+| `/lens-write doc design bvw` | `templates/doc-design.md`, as a [builder-verifier plan](#builder-verifier-plans) |
 | `/lens-write doc runbook` | `templates/doc-runbook.md` |
 | `/lens-write doc decision` | `templates/doc-decision-record.md` |
 | `/lens-write doc onboarding` | `templates/doc-onboarding.md` |
@@ -26,13 +27,20 @@ Pick the template from this skill's `templates/` folder, read it, and follow its
 | `/lens-write proposal` | `templates/proposal.md`: problem, options, recommendation, cost and next steps |
 | `/lens-write prd` | `templates/prd.md`: problem, users, requirements with IDs and WHEN/THEN examples, constraints, open questions, optional milestones |
 
-`/lens-write doc` with no sub-type: pick the closest of the five from the material, and say which one in one line before the document. With no type at all, infer it from the material.
+`/lens-write doc` with no sub-type: pick the closest of the five from the material, and say which one in one line before the document.
+
+With no type at all, ask which one before writing. Keep any material given for after the choice. Use the app's choice tool if it has one, with at most four options per question; otherwise show a numbered list and wait.
+
+1. **What are you writing?** Doc · Report · Slides · Proposal or PRD.
+2. **Doc:** Design doc · Design doc for builder-verifier-workflow (`bvw`) · How-to · More: Runbook, Decision record or Onboarding. **Proposal or PRD:** which one.
+
+Then go on as if that call had been typed.
 
 If the audience or purpose is missing and can't be inferred, ask one question before writing.
 
 ## Builder-verifier plans
 
-Only for `/lens-write doc design` when the material says the plan is for the `builder-verifier-workflow` skill.
+For `/lens-write doc design bvw`, and for `/lens-write doc design` when the material says the plan is for the `builder-verifier-workflow` skill.
 
 1. Find that skill's risk checklist, `builder-verifier-workflow/references/risk-checklist.md`, and read it. Search for the file by name in this app's skills folders and plugin folders: plugin installs often sit in folders named by version. If a search or read is denied, say so rather than reporting the file missing.
 2. If it isn't there, or its `checklist-format:` line isn't `1`, say so in one line before the document. Write the design without Scope boundaries blocks, and tell the user to add them by hand from that checklist. Don't guess its format.
