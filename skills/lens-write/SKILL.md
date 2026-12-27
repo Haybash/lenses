@@ -30,6 +30,15 @@ Pick the template from this skill's `templates/` folder, read it, and follow its
 
 If the audience or purpose is missing and can't be inferred, ask one question before writing.
 
+## Builder-verifier plans
+
+Only for `/lens-write doc design` when the material says the plan is for the `builder-verifier-workflow` skill.
+
+1. Find that skill's risk checklist, `builder-verifier-workflow/references/risk-checklist.md`, and read it. Search for the file by name in this app's skills folders and plugin folders: plugin installs often sit in folders named by version. If a search or read is denied, say so rather than reporting the file missing.
+2. If it isn't there, or its `checklist-format:` line isn't `1`, say so in one line before the document. Write the design without Scope boundaries blocks, and tell the user to add them by hand from that checklist. Don't guess its format.
+3. Otherwise check each Rollout step against its risk table, without comment. Routine steps get no extra text. For risky steps, write the checklist's Scope boundaries block under Goals and non-goals, one block shared by steps with the same risks. Use only what the material gives; where it doesn't say what is out of scope or what must hold, write `[TODO: ...]`. Say in one line that the blocks are a draft for the user to approve with the plan, and that the workflow won't start while a `[TODO` is left in one.
+4. Ask only about choices that change the build, its cost or its safety.
+
 ## Confluence pages (`/lens-write doc`)
 
 - Purpose and a TL;DR at the top.
